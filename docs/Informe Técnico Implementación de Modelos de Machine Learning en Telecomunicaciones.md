@@ -10,7 +10,7 @@ Para las empresas de telecomunicaciones, retener clientes es un desafío enorme.
 
 Para reducir este problema, es necesario actuar antes de que el usuario decida irse. Desde el análisis de datos, el desafío consiste en responder a tres preguntas clave: ¿Cómo se agrupan nuestros clientes según sus hábitos de consumo y facturación?, ¿Cuáles de ellos están a punto de cancelar su servicio?, y ¿Cuánto tiempo extra estimamos que cada usuario se quedará con nosotros?
 
-Al entender los distintos perfiles mediante la segmentación, predecir con precisión quiénes se van a ir y calcular su tiempo de permanencia, la empresa puede gastar mejor su presupuesto. Esto le permite al equipo comercial enfocarse en los usuarios que generan más valor, armar campañas a la medida de cada grupo y mejorar el servicio antes de que aparezcan reclamos, haciendo que retener clientes sea la base para que la empresa siga creciendo.
+Al entender los distintos perfiles mediante la segmentación, predecir con precisión quiénes se van a ir y estimar los ingresos que podría recuperar al retenerlos, la empresa puede gastar mejor su presupuesto. Esto le permite al equipo comercial enfocarse en los usuarios que generan más valor, armar campañas a la medida de cada grupo y mejorar el servicio antes de que aparezcan reclamos, haciendo que retener clientes sea la base para que la empresa siga creciendo.
 
 # **2. Objetivos del proyecto**
 ## **Objetivo general del proyecto:**
@@ -20,7 +20,7 @@ Crear una estrategia basada en datos para reducir la pérdida de dinero por el a
 1. Comprensión de la base de clientes: Analizar el historial y las características de los usuarios para encontrar los factores y motivos reales que provocan la cancelación del servicio, entregando datos confiables para tomar decisiones.
 2. Segmentación del mercado: Identificar y definir perfiles de clientes que consumen y pagan de forma similar, para que el equipo de marketing pueda armar campañas de fidelización pensadas y adaptadas para cada grupo.
 3. Detección de fugas: Identificar con anticipación a los clientes que tienen una alta probabilidad de abandonar la compañía, entregando alertas tempranas para poder actuar antes de que el usuario cierre su cuenta.
-4. Proyección de valor y permanencia: Calcular cuánto tiempo más se espera que se queden los usuarios activos, para enfocar el presupuesto de retención en aquellos clientes que dejen más ganancias a largo plazo para la empresa.
+4. Proyección de ingresos recuperados. Estimar los ingresos que podría conservar la empresa al evitar abandonos. Para ello se usa la cuota mensual y un período definido de facturación. La regresión estima por separado la antigüedad de los clientes.
 5. Validación de la solución: Asegurar que los modelos predictivos sean precisos y confiables, garantizando que las estrategias comerciales y la inversión en retención se basen en cálculos reales que reduzcan los gastos por falsas alarmas o fugas que no vimos venir.
 6. Responsabilidad ética: Revisar el impacto comercial y social del proyecto, asegurando que se respete la privacidad de los clientes, que sus datos se usen de forma transparente y que no haya sesgos ni discriminación al armar las campañas de fidelización.
 
@@ -28,19 +28,19 @@ Crear una estrategia basada en datos para reducir la pérdida de dinero por el a
 Para asegurar que los modelos de Machine Learning generen resultados medibles en la empresa, el desempeño del proyecto se evaluará utilizando los siguientes Indicadores Clave de Desempeño (KPIs):
 
 ## **Tasa de Retención Predictiva**
-Mide el porcentaje de clientes señalados por el modelo que permanecen durante el horizonte de la campaña.
-- Se divide el número de clientes señalados que permanecen por el total de clientes señalados del grupo evaluado. La aceptación de la oferta se registra por separado.
-- Un piloto con grupo de control permite estimar cuánta permanencia adicional se debe a la oferta.
+Mide qué porcentaje de los clientes que el modelo marca como en riesgo sigue con el servicio tres meses después de recibir la oferta. La aceptación de la oferta se registra por separado.
+
+Para saber cuántos clientes siguieron con el servicio gracias a la oferta, se repartiría al azar a los clientes marcados como en riesgo en dos grupos. Un grupo recibiría la oferta y el otro seguiría con la atención habitual. A los tres meses se compararía el porcentaje de clientes que siguió con el servicio en cada grupo.
 
 ## **Proyección de Ingresos Recuperados**
 Cuantifica el impacto financiero de retener a un usuario en riesgo, calculando los ingresos que asegura su permanencia en la compañía.
-- Se estima multiplicando la cuota mensual por los meses futuros de facturación atribuibles a la oferta y ponderando por la probabilidad de retención adicional. Al sumar esos valores se obtiene el total proyectado.
-- La variable `tenure` mide la antigüedad acumulada. Para la estimación económica se usa un horizonte futuro explícito, que podrá actualizarse con datos de permanencia posteriores a la oferta.
+- Para cada abandono detectado, se multiplica la cuota mensual por los meses de facturación que se espera conservar y por la proporción de abandonos que se espera evitar. Se suman esos valores para obtener los ingresos estimados.
+- La variable `tenure` mide la antigüedad acumulada. Para calcular los ingresos, el ejemplo de la sección 7.1.3 usa tres meses de facturación después de la oferta.
 
 ## **Retorno de Inversión (ROI) de la Retención**
 Compara los ingresos recuperados con el costo de contactar a los clientes señalados y ofrecer incentivos.
 - Se resta el costo total de la campaña a los ingresos recuperados y se divide la diferencia por el costo total. El resultado se expresa como porcentaje.
-- Los falsos positivos aumentan la cantidad de contactos y pueden generar gasto en incentivos sin un ingreso recuperado atribuible a la campaña.
+- Los falsos positivos aumentan la cantidad de contactos y pueden generar gasto en descuentos para clientes que habrían seguido con el servicio de todos modos.
 
 ## **Índice de Fuga por Clúster**
 Calcula la proporción de cancelaciones que ocurren dentro de cada segmento de clientes, agrupados previamente según sus patrones de consumo.
@@ -613,8 +613,8 @@ Finalmente, se compararon los modelos individuales, los ensambles base y sus ver
 | Random Forest | RandomizedSearchCV | 0,6334 | 0,7807 | 0,5328 | 0,8394 | 82 | 256 |
 | XGBoost | Base | 0,622 | 0,775 | 0,520 | 0,836 | 84 | 268 |
 | Random Forest | GridSearchCV | 0,6323 | 0,7540 | 0,5444 | 0,8365 | 92 | 236 |
-| XGBoost | RandomizedSearchCV | **0,6357** | 0,7513 | **0,5510** | **0,8398** | 93 | **229** |
-| SVM | Base | 0,610 | 0,703 | 0,539 | 0,814 | 111 | 225 |
+| XGBoost | RandomizedSearchCV | **0,6357** | 0,7513 | **0,5510** | **0,8398** | 93 | 229 |
+| SVM | Base | 0,610 | 0,703 | 0,539 | 0,814 | 111 | **225** |
 
 *Nota: Las métricas de Precisión, Recall y F1-Score corresponden a la clase positiva (Churn = 1). Los resultados de RandomizedSearchCV y GridSearchCV corresponden a las mejores configuraciones de cada búsqueda. El Árbol de Decisión optimizado obtuvo resultados idénticos con ambos métodos.*
 
@@ -623,14 +623,29 @@ La comparación muestra lo siguiente:
 - **Mayor detección de abandonos:** el Árbol de Decisión base conserva el Recall más alto, con 0,824 y 66 falsos negativos.
 - **Mejor Recall entre las configuraciones optimizadas:** XGBoost con GridSearchCV alcanza 0,8075 y registra 72 falsos negativos.
 - **Mayor equilibrio entre Precisión y Recall:** XGBoost con RandomizedSearchCV obtiene el F1-Score más alto (0,6357), además de la mayor Precisión (0,5510).
-- **Menor cantidad de falsas alarmas:** XGBoost con RandomizedSearchCV registra 229 falsos positivos, el menor valor entre las configuraciones comparadas.
+- **Menor cantidad de falsas alarmas**. SVM base registra 225 falsos positivos y un recall de 0,703. Entre los modelos optimizados, el menor número de falsos positivos corresponde a XGBoost con RandomizedSearchCV (229).
 - **Mayor ROC-AUC:** XGBoost con RandomizedSearchCV alcanza 0,8398, aunque su diferencia respecto de Random Forest con RandomizedSearchCV (0,8394) es muy pequeña.
 
-**Selección de la alternativa para el negocio**
+**Selección del clasificador y cálculo de los KPIs**
 
-Se selecciona **XGBoost optimizado con RandomizedSearchCV** para priorizar los contactos de retención. En prueba detectó 281 de 374 abandonos (recall de 0,7513), generó 229 falsos positivos y obtuvo la mayor precisión (0,5510), el mayor F1 (0,6357) y el mayor ROC-AUC (0,8398) de la comparación.
+Se selecciona **XGBoost con GridSearchCV** porque detectó **302 de los 374 abandonos** entre los 1.409 clientes del conjunto de prueba. Su recall de **80,75 %** fue el mayor entre los modelos optimizados. El Árbol de Decisión base detectó seis abandonos más y generó **42 falsos positivos adicionales**.
 
-El Árbol de Decisión base detectó 308 abandonos, seis más que XGBoost con GridSearchCV, y generó 42 falsos positivos adicionales. Frente a GridSearchCV, la configuración seleccionada evita 68 falsos positivos y detecta 21 abandonos menos. La sección 9 cuantifica cómo se traducen esas diferencias en ingresos, costos y ROI bajo los mismos supuestos de campaña.
+Para calcular los indicadores de la sección 3, el ejemplo supone que la oferta evita el **20 %** de los abandonos detectados y que cada cliente retenido aporta **50 unidades monetarias (u. m.) al mes durante tres meses**. El costo medio de **10 u. m. por cliente contactado** incluye el contacto y los descuentos u otros beneficios previstos. Se usan los mismos valores para los tres modelos.
+
+- **Contactos** = verdaderos positivos + falsos positivos.
+- **Ingresos recuperados estimados** = verdaderos positivos × 20 % × 3 × 50 u. m.
+- **Costo de campaña** = contactos × 10 u. m.
+- **ROI estimado** = (ingresos recuperados estimados − costo de campaña) ÷ costo de campaña × 100.
+
+| Modelo | Recall | Abandonos detectados | Falsos positivos | Contactos | Ingresos recuperados (u. m.) | Costo (u. m.) | ROI estimado |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Árbol de Decisión base | 82,35 % | 308 | 339 | 647 | 9.240 | 6.470 | 42,81 % |
+| **XGBoost con GridSearchCV** | **80,75 %** | **302** | **297** | **599** | **9.060** | **5.990** | **51,25 %** |
+| XGBoost con RandomizedSearchCV | 75,13 % | 281 | 229 | 510 | 8.430 | 5.100 | 65,29 % |
+
+El Árbol base requiere 48 contactos más que XGBoost con GridSearchCV. En el ejemplo cuesta 480 u. m. adicionales para recuperar 180 u. m. más, por lo que deja un saldo 300 u. m. menor. RandomizedSearchCV presenta el mayor ROI del ejemplo. La elección de GridSearchCV da prioridad a detectar **21 abandonos más** que esa configuración.
+
+La **Tasa de Retención Predictiva** se medirá observando qué porcentaje de los clientes que recibieron la oferta sigue con el servicio a los tres meses. La comparación de los dos grupos descrita en la sección 3 permite estimar cuántos de esos clientes siguieron gracias a la oferta.
 
 ## **7.2 Modelo de Regresión**
 ### **7.2.1 Preparación para el modelado**
@@ -715,16 +730,16 @@ Las métricas de entrenamiento y prueba presentan diferencias relativamente pequ
 
 En conjunto, la Regresión Lineal obtuvo los mejores resultados numéricos, con menor RMSE y MAE y un mayor R². La optimización del Árbol de Decisión mediante RandomizedSearchCV permitió mejorar ligeramente sus resultados iniciales, aunque no superó al modelo lineal.
 
-### **7.2.4 Selección del modelo para el negocio**
+### **7.2.4 Selección del modelo de regresión**
 
-Se selecciona la **Regresión Lineal** para estimar la antigüedad del cliente. En el conjunto de prueba logró un MAE de 11,9307 meses, un RMSE de 14,9414 meses y un R² de 0,6454. El mejor Árbol Regresor obtuvo 12,1390 meses de MAE, 15,2520 meses de RMSE y un R² de 0,6305. Las dos búsquedas de la Regresión Lineal produjeron las mismas métricas. El criterio de selección fue reducir el error de estimación.
+Se selecciona **Regresión Lineal** para estimar la antigüedad del cliente. En prueba obtuvo un MAE de **11,9307 meses** y un R² de **0,6454**. El mejor Árbol Regresor obtuvo un MAE de **12,1390 meses** y un R² de **0,6305**.
 
-La variable estimada corresponde a meses acumulados hasta el registro de cada cliente. La proyección de ingresos usa un horizonte futuro de campaña y requiere medir la permanencia posterior a la oferta para calibrarlo.
+La variable `tenure` mide los meses que el cliente ya lleva en la empresa. Para calcular los ingresos recuperados, el ejemplo usa tres meses de facturación futura. Para estimar esa duración con una regresión se necesitarían datos de cuánto tiempo permanecen los clientes después de recibir la oferta.
 
 # **8. Implementación de Modelos de Aprendizaje No Supervisado**
 ## **8.1 Segmentación**
 
-El objetivo es agrupar clientes según sus características y patrones de consumo. Se utilizó K-Means para formar los grupos, la inercia y el coeficiente Silhouette para orientar la selección de su número, y PCA para visualizarlos en dos dimensiones. El abandono se usa después para caracterizar los grupos.
+El objetivo es agrupar clientes según sus características y patrones de consumo. Se utilizó K-Means para formar los grupos, la inercia y el coeficiente Silhouette para elegir cuántos grupos formar, y PCA para visualizarlos en dos dimensiones. Después se comparó cuánto abandono hubo en cada grupo.
 
 ### **8.1.1 Preparación para el modelado**
 #### **Selección de variables segmentadoras**
@@ -833,29 +848,6 @@ Las categorías predominantes permiten complementar estos resultados:
 - **Clúster 2 – Cliente de telefonía básica y bajo gasto:** presenta los cargos mensuales más bajos y la menor tasa de abandono. Se recomienda mantener la calidad del servicio y evitar campañas costosas que no respondan a sus necesidades.
 
 Los resultados permiten identificar perfiles con distintos niveles de abandono y características de consumo. En particular, el clúster 1 representa el principal segmento de atención para las estrategias de retención. Estas asociaciones ayudan a orientar las decisiones comerciales, aunque no demuestran por sí solas las causas del abandono.
-
-# **9. Conclusiones e impacto de la campaña de retención**
-
-Se seleccionó **XGBoost con RandomizedSearchCV** para priorizar los contactos de retención y **Regresión Lineal** para estimar la antigüedad. La estimación económica se calculó sobre el conjunto de prueba de clasificación (1.409 clientes), a partir de las matrices de confusión. La segmentación complementa la selección al identificar al clúster 1 como el de mayor proporción de abandono (47,1 %).
-
-## **Proyección de Ingresos Recuperados y ROI de la Retención**
-
-El escenario supone que la campaña evita el **20 %** de los abandonos detectados y conserva **3 meses** de facturación a **50 unidades monetarias (u. m.) mensuales** por cliente. El costo medio de **10 u. m. por cliente contactado** incluye la gestión del contacto y los incentivos esperados. Se usaron los mismos supuestos para los tres modelos.
-
-- **Contactos** = verdaderos positivos + falsos positivos.
-- **Ingresos recuperados estimados** = verdaderos positivos × 20 % × 3 × 50 u. m.
-- **Costo de campaña** = contactos × 10 u. m.
-- **ROI estimado** = (ingresos recuperados estimados − costo de campaña) ÷ costo de campaña × 100.
-
-| Modelo | Abandonos detectados | Falsos positivos | Contactos | Ingresos recuperados (u. m.) | Costo (u. m.) | Saldo (u. m.) | ROI |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Árbol de Decisión base | 308 | 339 | 647 | 9.240 | 6.470 | 2.770 | 42,81 % |
-| XGBoost con GridSearchCV | 302 | 297 | 599 | 9.060 | 5.990 | 3.070 | 51,25 % |
-| **XGBoost con RandomizedSearchCV** | **281** | **229** | **510** | **8.430** | **5.100** | **3.330** | **65,29 %** |
-
-Frente a XGBoost con GridSearchCV, el Árbol base requiere 48 contactos adicionales, 42 de ellos a clientes que permanecieron. En el escenario eso aumenta el costo en 480 u. m. para recuperar 180 u. m. adicionales. XGBoost con RandomizedSearchCV consigue el mayor ROI y saldo entre las tres alternativas del escenario, por lo que se selecciona para priorizar los contactos.
-
-Para medir la **Tasa de Retención Predictiva** e incorporar valores observados a la proyección, un piloto asignará al azar a los clientes señalados entre el grupo que recibe la oferta y el grupo de control. La mejora en la permanencia, dividida por la tasa de abandono del grupo de control, estima la proporción de abandonos evitados. El piloto también registrará la aceptación de la oferta, los cargos mensuales y el costo efectivo de la campaña.
 
 # **Matriz de responsabilidades (RACI)**
 Esta herramienta de gestión de proyectos permite estructurar, clarificar y asignar los roles dentro de las distintas actividades de un proceso.
