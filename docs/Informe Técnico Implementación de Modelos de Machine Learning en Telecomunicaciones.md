@@ -626,14 +626,18 @@ La comparación muestra lo siguiente:
 
 **Selección del clasificador y cálculo de los KPIs**
 
-Se selecciona **XGBoost con GridSearchCV** porque detectó **302 de los 374 abandonos** entre los 1.409 clientes del conjunto de prueba. Su recall de **80,75 %** fue el mayor entre los modelos optimizados. El Árbol de Decisión base detectó seis abandonos más y generó **42 falsos positivos adicionales**.
+Para seleccionar el modelo definitivo, se propone priorizar la detección de abandonos, manteniendo un ROI estimado de al menos un 50 % bajo los supuestos del ejercicio.
 
-Para calcular los indicadores de la sección 3, el ejemplo supone que la oferta evita el **20 %** de los abandonos detectados y que cada cliente retenido aporta **50 unidades monetarias (u. m.) al mes durante tres meses**. El costo medio de **10 u. m. por cliente contactado** incluye el contacto y los descuentos u otros beneficios previstos. Se usan los mismos valores para los tres modelos.
+Se selecciona **XGBoost con GridSearchCV** porque detectó **302 de los 374 abandonos** entre los 1.409 clientes del conjunto de prueba. Su recall de **80,75 %** fue el mayor entre los modelos optimizados y alcanzó un ROI estimado del **51,25 %**, cumpliendo con los criterios de selección propuestos.
+
+Para evaluar el impacto económico de los modelos, se utilizaron los siguientes cálculos:
 
 - **Contactos** = verdaderos positivos + falsos positivos.
 - **Ingresos recuperados estimados** = verdaderos positivos × 20 % × 3 × 50 u. m.
 - **Costo de campaña** = contactos × 10 u. m.
 - **ROI estimado** = (ingresos recuperados estimados − costo de campaña) ÷ costo de campaña × 100.
+
+Los cálculos consideran una proporción estimada de abandonos evitados del 20 %, tres meses de facturación recuperada, una cuota mensual de referencia de 50 u. m. y un costo de campaña de 10 u. m. por cliente contactado.
 
 | Modelo | Recall | Abandonos detectados | Falsos positivos | Contactos | Ingresos recuperados (u. m.) | Costo (u. m.) | ROI estimado |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -641,9 +645,13 @@ Para calcular los indicadores de la sección 3, el ejemplo supone que la oferta 
 | **XGBoost con GridSearchCV** | **80,75 %** | **302** | **297** | **599** | **9.060** | **5.990** | **51,25 %** |
 | XGBoost con RandomizedSearchCV | 75,13 % | 281 | 229 | 510 | 8.430 | 5.100 | 65,29 % |
 
-El Árbol base requiere 48 contactos más que XGBoost con GridSearchCV. En el ejemplo, esos contactos cuestan 480 u. m. más y permiten recuperar 180 u. m. adicionales. El saldo baja en 300 u. m. y el ROI pasa de 51,25 % a 42,81 %. RandomizedSearchCV presenta el mayor ROI de los tres modelos comparados en la tabla. Se elige GridSearchCV porque detecta **21 abandonos más** que esa configuración.
+El Árbol de Decisión base detecta seis abandonos adicionales respecto a XGBoost con GridSearchCV, pero genera 42 falsos positivos más y requiere 48 contactos adicionales. Esto aumenta el costo de campaña en 480 u. m. y los ingresos recuperados en 180 u. m., reduciendo el saldo económico en 300 u. m. Además, su ROI es inferior al mínimo propuesto.
 
-Con XGBoost y GridSearchCV, el supuesto del 20 % equivale a unos **60 abandonos evitados** de los 302 detectados. Para medir la **Tasa de Retención Predictiva** hay que observar cuántos clientes que recibieron la oferta siguen con el servicio a los tres meses. La comparación con el segundo grupo, descrita en la sección 3, permite estimar cuántos siguieron gracias a la oferta.
+Por otra parte, XGBoost con RandomizedSearchCV obtiene el mayor ROI entre las tres configuraciones comparadas, pero identifica 21 abandonos menos que GridSearchCV.
+
+Por estas razones, XGBoost con GridSearchCV representa la alternativa que mejor cumple con los criterios propuestos, priorizando la detección de clientes en riesgo sin dejar de considerar la rentabilidad de las campañas de retención.
+
+Con el modelo seleccionado, el supuesto del 20 % equivale a unos **60 abandonos evitados** de los 302 detectados. Para medir la **Tasa de Retención Predictiva** será necesario observar cuántos clientes que recibieron la oferta siguen con el servicio a los tres meses. La comparación con el segundo grupo, descrita en la sección 3, permitirá estimar cuántos permanecieron gracias a la oferta.
 
 ## **7.2 Modelo de Regresión**
 ### **7.2.1 Preparación para el modelado**
