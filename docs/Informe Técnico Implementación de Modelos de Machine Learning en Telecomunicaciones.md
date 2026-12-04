@@ -28,14 +28,12 @@ Crear una estrategia basada en datos para reducir la pérdida de dinero por el a
 Para asegurar que los modelos de Machine Learning generen resultados medibles en la empresa, el desempeño del proyecto se evaluará utilizando los siguientes Indicadores Clave de Desempeño (KPIs):
 
 ## **Tasa de Retención Predictiva**
-Mide qué porcentaje de los clientes que el modelo marca como en riesgo sigue con el servicio tres meses después de recibir la oferta. La aceptación de la oferta se registra por separado.
+Se divide el número de clientes que siguen con el servicio a los tres meses por el número de clientes que recibieron la oferta, y se multiplica por 100. Los clientes que reciben la oferta se eligen entre los que el modelo marca como en riesgo. La aceptación de la oferta se registra por separado.
 
 Para saber cuántos clientes siguieron con el servicio gracias a la oferta, se repartiría al azar a los clientes marcados como en riesgo en dos grupos. Un grupo recibiría la oferta y el otro seguiría con la atención habitual. A los tres meses se compararía el porcentaje de clientes que siguió con el servicio en cada grupo.
 
 ## **Proyección de Ingresos Recuperados**
-Cuantifica el impacto financiero de retener a un usuario en riesgo, calculando los ingresos que asegura su permanencia en la compañía.
-- Para cada abandono detectado, se multiplica la cuota mensual por los meses de facturación que se espera conservar y por la proporción de abandonos que se espera evitar. Se suman esos valores para obtener los ingresos estimados.
-- La variable `tenure` mide la antigüedad acumulada. Para calcular los ingresos, el ejemplo de la sección 7.1.3 usa tres meses de facturación después de la oferta.
+Estima cuánto podría seguir cobrando la empresa gracias a los abandonos que logre evitar. Para cada abandono detectado, se multiplica la cuota mensual por los meses de facturación que se espera conservar y por la proporción de abandonos que se espera evitar. Luego se suman esos valores. El ejemplo de la sección 7.1.3 usa tres meses de facturación después de la oferta.
 
 ## **Retorno de Inversión (ROI) de la Retención**
 Compara los ingresos recuperados con el costo de contactar a los clientes señalados y ofrecer incentivos.
@@ -43,9 +41,7 @@ Compara los ingresos recuperados con el costo de contactar a los clientes señal
 - Los falsos positivos aumentan la cantidad de contactos y pueden generar gasto en descuentos para clientes que habrían seguido con el servicio de todos modos.
 
 ## **Índice de Fuga por Clúster**
-Calcula la proporción de cancelaciones que ocurren dentro de cada segmento de clientes, agrupados previamente según sus patrones de consumo.
-- Se obtiene dividiendo la cantidad de clientes que abandonaron el servicio dentro de un segmento (Clúster) por el número total de usuarios en ese mismo grupo, identificando el porcentaje de fuga en ese nicho específico.
-- Valida el modelo de clustering y proporciona datos precisos para identificar si el abandono afecta a la base completa de manera uniforme, o si se concentra en un perfil particular de usuarios.
+Mide qué porcentaje de clientes abandonó el servicio en cada grupo. Se divide el número de abandonos de un grupo por el total de clientes de ese grupo y se multiplica por 100. La sección 8.1.4 compara esos porcentajes.
 
 # **4. Metodología utilizada (CRISP-DM)**
 Para estructurar y ejecutar este proyecto se adoptó la metodología CRISP-DM, asegurando un desarrollo ordenado y enfocado en resolver el problema del negocio.
@@ -197,12 +193,14 @@ Para preparar los datos se utilizaron `ColumnTransformer` y `Pipeline`, aplicand
 Estas transformaciones se integraron en pipelines específicos para cada modelo, evitando realizar el preprocesamiento de forma global antes de la separación entre entrenamiento y prueba.
 
 ### **7.1.2 Entrenamiento de modelos**
-En esta etapa probamos tres modelos de clasificación distintos. Para cada uno, adaptamos el procesamiento previo de los datos según cómo funciona el algoritmo y evaluamos sus resultados, fijándonos principalmente en la clase 1 (clientes que abandonan el servicio).
+Se probaron tres modelos iniciales con los mismos clientes de prueba. La matriz de confusión cruza lo que predijo cada modelo con lo que ocurrió. Un verdadero positivo es un abandono detectado. Un falso positivo es un aviso de abandono para un cliente que siguió con el servicio. Un falso negativo es un abandono que pasó inadvertido.
+
+La **exactitud** indica qué parte de todas las predicciones fue correcta. El **recall** indica qué parte de los abandonos se detectó y la **precisión** indica qué parte de los avisos de abandono fue correcta. El **F1** resume precisión y recall en un solo valor. El **ROC-AUC** mide qué tan bien distingue el modelo a los clientes que abandonan de los que permanecen, al considerar distintos puntos de corte.
 
 #### **Modelo de Regresión Logística**
 - **Transformaciones específicas:** Se utilizó un pipeline numérico con imputación por la media (`SimpleImputer`) y escalamiento mediante `MinMaxScaler`. No se incorporó Winsorizer, ya que el análisis previo no detectó valores atípicos según el criterio IQR.
 - **Configuración del modelo:** Se utilizó `LogisticRegression` con ponderación balanceada de clases (`class_weight='balanced'`) y semilla aleatoria 42.
-- **Métricas de rendimiento:** En el conjunto de prueba obtuvo un Accuracy de 72,0%. Para la clase de abandono alcanzó una Precisión de 0,484, un Recall de 0,791 y un F1-Score de 0,600. El detalle de sus predicciones y su capacidad para discriminar (AUC) se ven en los siguientes gráficos:
+- En el conjunto de prueba obtuvo una exactitud de 72,0 %, una precisión de 0,484, un recall de 0,791 y un F1 de 0,600 para la clase de abandono.
 
 <p align="center">
   <img src="../resultados/clasificacion/plots/cm_lr.png" alt="Matriz de Confusión - Regresión Logística" width="600"/>
@@ -223,7 +221,7 @@ La curva ROC obtuvo un AUC de 0,830, lo que indica una buena capacidad para dist
 #### **Modelo de Máquinas de Vectores de Soporte (SVM)**
 - **Transformaciones específicas:** Se utilizó `MinMaxScaler` para ajustar la escala de las variables numéricas, ya que SVM es sensible a las diferencias de magnitud entre ellas.
 - **Configuración del modelo:** Se utilizó `SVC` con kernel radial (`rbf`) y clases balanceadas. Para obtener probabilidades se incorporó `CalibratedClassifierCV`, utilizando calibración sigmoide y validación cruzada de cinco particiones (`cv=5`, `ensemble=False`).
-- **Métricas de rendimiento:** El modelo obtuvo el Accuracy más alto entre los modelos iniciales, con 76,2%. Para la clase de abandono alcanzó una Precisión de 0,539, un Recall de 0,703 y un F1-Score de 0,610. Su rendimiento y el valor AUC se ven a continuación:
+- En el conjunto de prueba obtuvo una exactitud de 76,2 %, una precisión de 0,539, un recall de 0,703 y un F1 de 0,610 para la clase de abandono.
 
 <p align="center">
   <img src="../resultados/clasificacion/plots/cm_svm.png" alt="Matriz de confusión de SVM" width="600"/>
@@ -279,7 +277,7 @@ Ambos utilizaron las mismas particiones de entrenamiento y prueba que los modelo
 
 **Resultados iniciales en el conjunto de prueba:**
 
-| Modelo | Accuracy | Precisión (Churn) | Recall (Churn) | F1-Score (Churn) | ROC-AUC |
+| Modelo | Exactitud | Precisión | Recall | F1 | ROC-AUC |
 |---|---:|---:|---:|---:|---:|
 | Random Forest base | 75,2% | 0,522 | 0,786 | 0,628 | 0,838 |
 | XGBoost base | 75,0% | 0,520 | 0,775 | 0,622 | 0,836 |
@@ -295,15 +293,15 @@ Se utilizaron dos métodos de búsqueda de Scikit-Learn:
 
 Ambos métodos utilizaron validación cruzada estratificada de 5 particiones (`StratifiedKFold`, `cv=5`). Así se mantuvo una proporción similar de clientes que permanecen y que abandonan en cada partición.
 
-La búsqueda utilizó F1-Score (`scoring='f1'`) para la clase positiva (Churn = 1). Esta métrica combina Precisión y Recall y permite evaluar el equilibrio entre detectar abandonos y reducir falsas alarmas.
+Cada búsqueda usó el F1 de «Sí abandona» para elegir una configuración. Luego se compararon las configuraciones elegidas con los mismos datos de prueba.
 
 <table>
 <tr>
 <td valign="top">
 
-### **Configuración general de las búsquedas:**
+#### **Configuración de las búsquedas**
 
-#### **Espacios de búsqueda para XGBoost:**
+##### **Valores probados para XGBoost**
 
 | Hiperparámetro | RandomizedSearchCV | GridSearchCV |
 |---|---|---|
@@ -318,7 +316,7 @@ La búsqueda utilizó F1-Score (`scoring='f1'`) para la clase positiva (Churn = 
 </td>
 <td valign="top">
 
-#### **Espacios de búsqueda para Random Forest:**
+##### **Valores probados para Random Forest**
 
 | Hiperparámetro | RandomizedSearchCV | GridSearchCV |
 |---|---|---|
@@ -350,7 +348,7 @@ Los mejores hiperparámetros encontrados fueron:
 <tr>
 <td valign="top">
 
-#### **RandomizedSearchCV:**
+##### **RandomizedSearchCV**
 
 | Parámetro | Valor seleccionado |
 |---|---:|
@@ -364,7 +362,7 @@ Los mejores hiperparámetros encontrados fueron:
 </td>
 <td valign="top">
 
-#### **GridSearchCV:**
+##### **GridSearchCV**
 
 | Parámetro | Valor seleccionado |
 |---|---:|
@@ -436,13 +434,13 @@ Esta configuración detectó 281 abandonos y omitió 93. Su Recall fue menor (75
 **Curvas ROC de XGBoost optimizado mediante RandomizedSearchCV y GridSearchCV**
 
 <p align="center">
-  <img src="../resultados/clasificacion/plots/roc_xbgopt_randomcv.png" width="309" />
-  <img src="../resultados/clasificacion/plots/roc_xgbopt_gridcv.png" width="300" />
+  <img src="../resultados/clasificacion/plots/roc_xbgopt_randomcv.png" alt="Curva ROC de XGBoost con RandomizedSearchCV" width="309" />
+  <img src="../resultados/clasificacion/plots/roc_xgbopt_gridcv.png" alt="Curva ROC de XGBoost con GridSearchCV" width="300" />
 </p>
 
 Los valores de ROC-AUC son similares. RandomizedSearchCV obtuvo el resultado más alto, aunque la diferencia es pequeña. Por tanto, ambas configuraciones tienen una capacidad de discriminación parecida, pese a sus diferencias en Precisión y Recall.
 
-### **Resultados de la optimización de Random Forest**
+#### **Resultados de la optimización de Random Forest**
 
 En Random Forest también se compararon ambos métodos de búsqueda.
 
@@ -517,13 +515,13 @@ Esta configuración detectó 282 abandonos y omitió 92. Su Recall fue menor que
 |---|---:|
 | RandomizedSearchCV | 0,8394 |
 | GridSearchCV | 0,8365 |
-| Random Forest base | 0,8380 |
+| Random Forest base | 0,838 |
 
 **Curvas ROC de Random Forest optimizado mediante RandomizedSearchCV y GridSearchCV.**
 
 <p align="center">
-  <img src="../resultados/clasificacion/plots/roc_rfopt_randomcv.png" width="325" />
-  <img src="../resultados/clasificacion/plots/roc_rfopt_gridcv.png" width="300" />
+  <img src="../resultados/clasificacion/plots/roc_rfopt_randomcv.png" alt="Curva ROC de Random Forest con RandomizedSearchCV" width="325" />
+  <img src="../resultados/clasificacion/plots/roc_rfopt_gridcv.png" alt="Curva ROC de Random Forest con GridSearchCV" width="300" />
 </p>
 
 RandomizedSearchCV obtuvo el mayor ROC-AUC, aunque la diferencia es pequeña y no muestra una mejora importante frente al modelo base.
@@ -532,13 +530,13 @@ RandomizedSearchCV obtuvo el mayor ROC-AUC, aunque la diferencia es pequeña y n
 
 También se optimizó el Árbol de Decisión para conservar una referencia individual.
 
-Ambos métodos encontraron la misma configuración: profundidad máxima de 5 niveles (`max_depth=5`) y criterio Gini (`criterion='gini'`).
+Las dos búsquedas eligieron configuraciones distintas y obtuvieron las mismas métricas en el conjunto de prueba.
 
 <table>
 <tr>
 <td valign="top">
 
-## **Resultados obtenidos DTC:**
+##### **Resultados del Árbol de Decisión**
 
 | Método | Mejor F1 en CV | F1 Test | Recall Test | Precisión Test | ROC-AUC Test |
 |---|---:|---:|---:|---:|---:|
@@ -548,7 +546,7 @@ Ambos métodos encontraron la misma configuración: profundidad máxima de 5 niv
 </td>
 <td valign="top">
 
-## **Matriz de Confusión DTC:**
+##### **Matriz de confusión del Árbol de Decisión**
 
 | Valores reales / Predicciones | No abandona | Sí abandona |
 |---|---:|---:|
@@ -567,18 +565,18 @@ Se compararon los resultados de entrenamiento y prueba para revisar el comportam
 
 En XGBoost, las métricas de entrenamiento y prueba fueron las siguientes:
 
-| Configuración | Conjunto | Accuracy | Precisión (Churn) | Recall (Churn) | F1-Score (Churn) |
+| Configuración | Datos | Exactitud | Precisión | Recall | F1 |
 |---|---|---:|---:|---:|---:|
-| RandomizedSearchCV | Train | 0,78 | 0,57 | 0,75 | 0,65 |
-| RandomizedSearchCV | Test | - | 0,551 | 0,7513 | 0,6357 |
-| GridSearchCV | Train | 0,75 | 0,52 | 0,82 | 0,64 |
-| GridSearchCV | Test | - | 0,5042 | 0,8075 | 0,6208 |
+| RandomizedSearchCV | Entrenamiento | 0,782 | 0,567 | 0,750 | 0,646 |
+| RandomizedSearchCV | Prueba | 0,771 | 0,5510 | 0,7513 | 0,6357 |
+| GridSearchCV | Entrenamiento | 0,752 | 0,521 | 0,823 | 0,638 |
+| GridSearchCV | Prueba | 0,738 | 0,5042 | 0,8075 | 0,6208 |
 
-Los resultados de entrenamiento y prueba son cercanos, aunque el F1-Score y la Precisión disminuyen en prueba. La diferencia no es marcada.
+En XGBoost, la precisión y el F1 bajaron en el conjunto de prueba. La diferencia de F1 fue inferior a 0,02 en las dos configuraciones.
 
-Para Random Forest, el notebook presenta rangos generales de entrenamiento: Accuracy entre 0,76 y 0,78; Recall entre 0,85 y 0,93; Precisión entre 0,58 y 0,66; y F1-Score entre 0,70 y 0,77; valores cercanos a los de prueba.
+En Random Forest, el F1 bajó de 0,693 a 0,6334 con RandomizedSearchCV y de 0,784 a 0,6323 con GridSearchCV. La diferencia fue mayor en GridSearchCV.
 
-El Árbol de Decisión también presentó valores cercanos: F1-Score aproximado de 0,63 y Recall de 0,79 en entrenamiento, frente a 0,6208 y 0,7834 en prueba.Las diferencias entre entrenamiento y prueba no son amplias, por lo tanto no se encuentra evidencia suficiente para afirmar overfitting.
+En el Árbol de Decisión optimizado, el F1 fue de 0,621 en entrenamiento y de 0,6208 en prueba. El recall fue de 0,789 y 0,7834, respectivamente.
 
 #### **Comparación de modelos base y optimizados**
 
@@ -586,7 +584,7 @@ Para medir el efecto de la optimización, se compararon las configuraciones inic
 
 | Modelo | Configuración | F1 Test | Recall Test | Precisión Test | ROC-AUC |
 |---|---|---:|---:|---:|---:|
-| Random Forest | Base | 0,628 | 0,786 | 0,522 | 0,8380 |
+| Random Forest | Base | 0,628 | 0,786 | 0,522 | 0,838 |
 | Random Forest | RandomizedSearchCV | 0,6334 | 0,7807 | 0,5328 | 0,8394 |
 | Random Forest | GridSearchCV | 0,6323 | 0,7540 | 0,5444 | 0,8365 |
 | XGBoost | Base | 0,622 | 0,775 | 0,520 | 0,8360 |
@@ -603,7 +601,7 @@ La optimización no mejoró todas las métricas al mismo tiempo. Cada configurac
 
 Finalmente, se compararon los modelos individuales, los ensambles base y sus versiones optimizadas en el conjunto de prueba. Se consideraron Recall, Precisión, F1-Score, ROC-AUC, falsos negativos y falsos positivos.
 
-| Modelo | Configuración | F1 Test | Recall | Precisión | ROC-AUC | FN | FP |
+| Modelo | Configuración | F1 | Recall | Precisión | ROC-AUC | Falsos negativos | Falsos positivos |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Árbol de Decisión | Base | 0,603 | **0,824** | 0,476 | 0,827 | **66** | 339 |
 | XGBoost | GridSearchCV | 0,6208 | **0,8075** | 0,5042 | 0,8381 | 72 | 297 |
@@ -616,7 +614,7 @@ Finalmente, se compararon los modelos individuales, los ensambles base y sus ver
 | XGBoost | RandomizedSearchCV | **0,6357** | 0,7513 | **0,5510** | **0,8398** | 93 | 229 |
 | SVM | Base | 0,610 | 0,703 | 0,539 | 0,814 | 111 | **225** |
 
-*Nota: Las métricas de Precisión, Recall y F1-Score corresponden a la clase positiva (Churn = 1). Los resultados de RandomizedSearchCV y GridSearchCV corresponden a las mejores configuraciones de cada búsqueda. El Árbol de Decisión optimizado obtuvo resultados idénticos con ambos métodos.*
+*La precisión, el recall y el F1 corresponden a los clientes que abandonan. Se muestra la mejor configuración de cada búsqueda. Las dos búsquedas del Árbol de Decisión dieron los mismos resultados.*
 
 La comparación muestra lo siguiente:
 
@@ -643,9 +641,9 @@ Para calcular los indicadores de la sección 3, el ejemplo supone que la oferta 
 | **XGBoost con GridSearchCV** | **80,75 %** | **302** | **297** | **599** | **9.060** | **5.990** | **51,25 %** |
 | XGBoost con RandomizedSearchCV | 75,13 % | 281 | 229 | 510 | 8.430 | 5.100 | 65,29 % |
 
-El Árbol base requiere 48 contactos más que XGBoost con GridSearchCV. En el ejemplo cuesta 480 u. m. adicionales para recuperar 180 u. m. más, por lo que deja un saldo 300 u. m. menor. RandomizedSearchCV presenta el mayor ROI del ejemplo. La elección de GridSearchCV da prioridad a detectar **21 abandonos más** que esa configuración.
+El Árbol base requiere 48 contactos más que XGBoost con GridSearchCV. En el ejemplo, esos contactos cuestan 480 u. m. más y permiten recuperar 180 u. m. adicionales. El saldo baja en 300 u. m. y el ROI pasa de 51,25 % a 42,81 %. RandomizedSearchCV presenta el mayor ROI de los tres modelos comparados en la tabla. Se elige GridSearchCV porque detecta **21 abandonos más** que esa configuración.
 
-La **Tasa de Retención Predictiva** se medirá observando qué porcentaje de los clientes que recibieron la oferta sigue con el servicio a los tres meses. La comparación de los dos grupos descrita en la sección 3 permite estimar cuántos de esos clientes siguieron gracias a la oferta.
+Con XGBoost y GridSearchCV, el supuesto del 20 % equivale a unos **60 abandonos evitados** de los 302 detectados. Para medir la **Tasa de Retención Predictiva** hay que observar cuántos clientes que recibieron la oferta siguen con el servicio a los tres meses. La comparación con el segundo grupo, descrita en la sección 3, permite estimar cuántos siguieron gracias a la oferta.
 
 ## **7.2 Modelo de Regresión**
 ### **7.2.1 Preparación para el modelado**
@@ -676,7 +674,7 @@ La diferencia está en el escalamiento: la Regresión Lineal utiliza `MinMaxScal
 Se utilizó Regresión Lineal (`LinearRegression`) como método de referencia para estimar `tenure`. Este modelo permite representar relaciones lineales entre las variables predictoras y la antigüedad del cliente.
 
 <p align="center">
-  <img src="../resultados/regresion/plots/regresion_lineal_tenure.png" alt="heatmap_pearson_tenure" width="600"/>
+  <img src="../resultados/regresion/plots/regresion_lineal_tenure.png" alt="Antigüedad observada y estimada por la Regresión Lineal" width="600"/>
   <br>
   <em>Modelo de regresión lineal de los valores reales vs predichos por la antigüedad del cliente</em>
 </p>
@@ -684,8 +682,8 @@ Se utilizó Regresión Lineal (`LinearRegression`) como método de referencia pa
 El gráfico compara los valores reales de `tenure` con las predicciones del modelo. Los puntos más cercanos a la línea de identidad (y = x) representan estimaciones más próximas a los valores observados.
 
 
-#### **Métricas de rendimiento**
-En el conjunto de prueba, la Regresión Lineal obtuvo un R² de 0,6454 y un MAE de 11,93 meses. Esto indica que explica aproximadamente el 64,5% de la variabilidad de `tenure`, con un error absoluto promedio cercano a 12 meses.
+##### **Resultados de Regresión Lineal**
+En el conjunto de prueba, la diferencia absoluta promedio entre la antigüedad estimada y la observada (MAE) fue de 11,93 meses. El R² de 0,6454 indica que el modelo explica alrededor del 64,5 % de la variación de la antigüedad en esos datos.
 
 #### **Árbol de decisión para regresión**
 Se implementó `DecisionTreeRegressor` para estimar la antigüedad mediante reglas de decisión. Se estableció una profundidad máxima de 5 niveles (`max_depth=5`) y una semilla aleatoria de 42 para mantener la reproducibilidad. A diferencia de la Regresión Lineal, este modelo no requiere escalamiento numérico.
@@ -696,12 +694,12 @@ Se implementó `DecisionTreeRegressor` para estimar la antigüedad mediante regl
   <em>Estructura del Árbol de Decisión para estimar la antigüedad del cliente</em>
 </p>
 
-#### **Métricas de rendimiento:**
+##### **Resultados del Árbol Regresor**
 En el conjunto de prueba, el Árbol de Decisión obtuvo un R² de 0,6198 y un MAE de 12,31 meses. Su resultado fue ligeramente inferior al de la Regresión Lineal en ambas métricas.
 
 ### **7.2.3 Optimización de hiperparámetros y comparación**
 
-Para mejorar el rendimiento de los modelos se utilizaron `RandomizedSearchCV` y `GridSearchCV`, comparando distintas configuraciones mediante validación cruzada de 5 particiones. La evaluación de las búsquedas se realizó utilizando el error cuadrático medio de raíz (RMSE).
+Se probaron distintas configuraciones con `RandomizedSearchCV` y `GridSearchCV`. Para compararlas se usó validación cruzada en cinco partes y el RMSE, un error medido en meses que da más peso a las diferencias grandes.
 
 En Regresión Lineal se evaluó el parámetro `fit_intercept`, probando las opciones `True` y `False`. Para el Árbol de Decisión se evaluaron la profundidad máxima, el número mínimo de muestras para dividir un nodo, el tamaño mínimo de las hojas y el criterio de división.
 
@@ -732,7 +730,7 @@ En conjunto, la Regresión Lineal obtuvo los mejores resultados numéricos, con 
 
 ### **7.2.4 Selección del modelo de regresión**
 
-Se selecciona **Regresión Lineal** para estimar la antigüedad del cliente. En prueba obtuvo un MAE de **11,9307 meses** y un R² de **0,6454**. El mejor Árbol Regresor obtuvo un MAE de **12,1390 meses** y un R² de **0,6305**.
+Se selecciona **Regresión Lineal** para estimar la antigüedad del cliente. En el conjunto de prueba, la diferencia absoluta promedio entre lo estimado y lo observado (MAE) fue de **11,9307 meses**, frente a **12,1390 meses** del mejor Árbol Regresor. La Regresión Lineal también explicó una mayor parte de la variación de la antigüedad, con un **R² de 0,6454**, frente a **0,6305** del árbol.
 
 La variable `tenure` mide los meses que el cliente ya lleva en la empresa. Para calcular los ingresos recuperados, el ejemplo usa tres meses de facturación futura. Para estimar esa duración con una regresión se necesitarían datos de cuánto tiempo permanecen los clientes después de recibir la oferta.
 
@@ -808,7 +806,7 @@ La proyección muestra un grupo relativamente separado, mientras que los otros d
 
 #### **Abandono por clúster**
 
-Después de asignar los grupos, se cruzaron sus etiquetas con la variable `Churn` para comparar las tasas de abandono.
+Para calcular el **Índice de Fuga por Clúster** de la sección 3, se dividió el número de abandonos por el total de clientes de cada grupo. La tabla muestra el resultado en porcentajes.
 
 | Clúster | Clientes que permanecen | Clientes que abandonan |
 | ------- | ----------------------: | ---------------------: |
