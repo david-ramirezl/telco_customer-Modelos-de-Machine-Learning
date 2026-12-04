@@ -28,19 +28,19 @@ Crear una estrategia basada en datos para reducir la pérdida de dinero por el a
 Para asegurar que los modelos de Machine Learning generen resultados medibles en la empresa, el desempeño del proyecto se evaluará utilizando los siguientes Indicadores Clave de Desempeño (KPIs):
 
 ## **Tasa de Retención Predictiva**
-Mide el porcentaje de clientes en riesgo de fuga que logran ser retenidos tras ser contactados por la empresa.
-- Se calcula dividiendo la cantidad de clientes que aceptaron la oferta de retención por el total de usuarios que el modelo clasificó como propensos a irse, expresando el resultado como un porcentaje.
-- Valida si el modelo de clasificación funciona en la práctica, comprobando si la detección anticipada se traduce en una reducción real de la pérdida de clientes.
+Mide el porcentaje de clientes señalados por el modelo que permanecen durante el horizonte de la campaña.
+- Se divide el número de clientes señalados que permanecen por el total de clientes señalados del grupo evaluado. La aceptación de la oferta se registra por separado.
+- Un piloto con grupo de control permite estimar cuánta permanencia adicional se debe a la oferta.
 
 ## **Proyección de Ingresos Recuperados**
 Cuantifica el impacto financiero de retener a un usuario en riesgo, calculando los ingresos que asegura su permanencia en la compañía.
-- Se obtiene multiplicando la cuota mensual del cliente por los meses que el modelo de regresión predice que se quedará (variable Tenure). Al sumar estos valores individuales, se obtiene el total de ingresos recuperados.
-- Conecta el modelo de regresión con los resultados financieros, permitiendo enfocar los esfuerzos comerciales en retener a los clientes que dejarán mayor rentabilidad a largo plazo.
+- Se estima multiplicando la cuota mensual por los meses futuros de facturación atribuibles a la oferta y ponderando por la probabilidad de retención adicional. Al sumar esos valores se obtiene el total proyectado.
+- La variable `tenure` mide la antigüedad acumulada. Para la estimación económica se usa un horizonte futuro explícito, que podrá actualizarse con datos de permanencia posteriores a la oferta.
 
 ## **Retorno de Inversión (ROI) de la Retención**
-Evalúa la rentabilidad de las campañas de retención al dirigir las ofertas solo a los clientes marcados en riesgo real, comparando lo gastado en descuentos contra los ingresos recuperados.
-- Se calcula restando el costo total de la campaña a los ingresos futuros recuperados. Este beneficio neto se divide por el costo de la campaña para revelar el porcentaje de ganancia sobre la inversión.
-- Demuestra la eficiencia del algoritmo al reducir los Falsos Positivos. Al evitar entregar descuentos a clientes que no tenían intención de cancelar el servicio, se optimiza el presupuesto.
+Compara los ingresos recuperados con el costo de contactar a los clientes señalados y ofrecer incentivos.
+- Se resta el costo total de la campaña a los ingresos recuperados y se divide la diferencia por el costo total. El resultado se expresa como porcentaje.
+- Los falsos positivos aumentan la cantidad de contactos y pueden generar gasto en incentivos sin un ingreso recuperado atribuible a la campaña.
 
 ## **Índice de Fuga por Clúster**
 Calcula la proporción de cancelaciones que ocurren dentro de cada segmento de clientes, agrupados previamente según sus patrones de consumo.
@@ -156,14 +156,6 @@ La selección de los algoritmos consideró el objetivo de cada tarea, las caract
 - **Regresión Lineal:** permite representar relaciones lineales entre las variables predictoras y la antigüedad.
 - **Árbol de Decisión Regresor:** permite identificar relaciones no lineales mediante reglas y divisiones de los datos.
 
-**Segmentación:** El objetivo es agrupar clientes según sus características y patrones de consumo, sin utilizar una variable objetivo previamente definida.
-
-- **K-Means:** se seleccionó para formar grupos según las distancias entre los clientes y los centros de cada grupo.
-- **Selección de grupos:** se consideraron la inercia, mediante el método del codo, y el coeficiente Silhouette.
-- **Visualización:** se utilizó PCA para representar los grupos en dos dimensiones y facilitar su interpretación.
-
-Esta selección permite abordar el problema desde tres perspectivas: predecir el abandono, estimar la antigüedad de los clientes y agruparlos según sus características.
-
 ## **7.1 Clasificación**
 ### **7.1.1 Preparación para el modelado**
 #### **Criterios de selección de características**
@@ -234,7 +226,7 @@ La curva ROC obtuvo un AUC de 0,830, lo que indica una buena capacidad para dist
 - **Métricas de rendimiento:** El modelo obtuvo el Accuracy más alto entre los modelos iniciales, con 76,2%. Para la clase de abandono alcanzó una Precisión de 0,539, un Recall de 0,703 y un F1-Score de 0,610. Su rendimiento y el valor AUC se ven a continuación:
 
 <p align="center">
-  <img src="../resultados/clasificacion/plots/cm_svm.png" alt="Matriz de Confusión - Regresión Logística" width="600"/>
+  <img src="../resultados/clasificacion/plots/cm_svm.png" alt="Matriz de confusión de SVM" width="600"/>
   <br>
   <em>Matriz de Confusión - SVM</em>
 </p>
@@ -244,7 +236,7 @@ La matriz de confusión muestra que SVM identificó correctamente 263 clientes q
 El ROC-AUC obtenido fue de 0,814, el valor más bajo entre los tres modelos iniciales. Esto indica una menor capacidad de discriminación frente a Regresión Logística y Árbol de Decisión.
 
 <p align="center">
-  <img src="../resultados/clasificacion/plots/rocauc_svm.png" alt="Matriz de Confusión - Regresión Logística" width="600"/>
+  <img src="../resultados/clasificacion/plots/rocauc_svm.png" alt="Curva ROC de SVM" width="600"/>
   <br>
   <em>Curva ROC - SVM</em>
 </p>
@@ -265,7 +257,7 @@ Revisando la matriz de confusión, el Árbol de Decisión detectó correctamente
 La curva ROC confirma esto con un AUC de 0.827, mostrando que clasifica bastante bien y compite de cerca con los otros modelos que probamos.
 
 <p align="center">
-  <img src="../resultados/clasificacion/plots/rocauc_dtc.png" alt="Matriz de Confusión - Árbol de Decisión" width="600"/>
+  <img src="../resultados/clasificacion/plots/rocauc_dtc.png" alt="Curva ROC del Árbol de Decisión" width="600"/>
   <br>
   <em>Curva ROC - Árbol de Decisión</em>
 </p>
@@ -615,14 +607,14 @@ Finalmente, se compararon los modelos individuales, los ensambles base y sus ver
 |---|---|---:|---:|---:|---:|---:|---:|
 | Árbol de Decisión | Base | 0,603 | **0,824** | 0,476 | 0,827 | **66** | 339 |
 | XGBoost | GridSearchCV | 0,6208 | **0,8075** | 0,5042 | 0,8381 | 72 | 297 |
-| Regresión Logística | Base | 0,602 | 0,791 | 0,486 | 0,831 | 78 | 313 |
+| Regresión Logística | Base | 0,600 | 0,791 | 0,484 | 0,830 | 78 | 316 |
 | Random Forest | Base | 0,628 | 0,786 | 0,522 | 0,838 | 80 | 269 |
 | Árbol de Decisión | Optimizado | 0,6208 | 0,7834 | 0,5140 | 0,8162 | 81 | 277 |
 | Random Forest | RandomizedSearchCV | 0,6334 | 0,7807 | 0,5328 | 0,8394 | 82 | 256 |
 | XGBoost | Base | 0,622 | 0,775 | 0,520 | 0,836 | 84 | 268 |
-| SVM | Base | 0,605 | 0,767 | 0,499 | 0,813 | 87 | 288 |
 | Random Forest | GridSearchCV | 0,6323 | 0,7540 | 0,5444 | 0,8365 | 92 | 236 |
 | XGBoost | RandomizedSearchCV | **0,6357** | 0,7513 | **0,5510** | **0,8398** | 93 | **229** |
+| SVM | Base | 0,610 | 0,703 | 0,539 | 0,814 | 111 | 225 |
 
 *Nota: Las métricas de Precisión, Recall y F1-Score corresponden a la clase positiva (Churn = 1). Los resultados de RandomizedSearchCV y GridSearchCV corresponden a las mejores configuraciones de cada búsqueda. El Árbol de Decisión optimizado obtuvo resultados idénticos con ambos métodos.*
 
@@ -636,13 +628,9 @@ La comparación muestra lo siguiente:
 
 **Selección de la alternativa para el negocio**
 
-Entre los modelos optimizados, XGBoost con GridSearchCV obtiene el mayor Recall (0,8075): identifica 302 de los 374 abandonos y omite 72. Es la alternativa optimizada más adecuada cuando se prioriza detectar más abandonos.
+Se selecciona **XGBoost optimizado con RandomizedSearchCV** para priorizar los contactos de retención. En prueba detectó 281 de 374 abandonos (recall de 0,7513), generó 229 falsos positivos y obtuvo la mayor precisión (0,5510), el mayor F1 (0,6357) y el mayor ROC-AUC (0,8398) de la comparación.
 
-El Árbol de Decisión base, sin embargo, alcanza un Recall de 0,824 y registra 66 falsos negativos. XGBoost GridSearchCV detecta seis abandonos menos, pero genera 42 falsas alarmas menos. También obtiene mayor Precisión, F1-Score y ROC-AUC.
-
-La elección depende del costo de cada error. Si se busca reducir al máximo los abandonos no detectados, el Árbol de Decisión base mantiene la ventaja. Si también se busca reducir contactos innecesarios y equilibrar las métricas, XGBoost GridSearchCV es una alternativa competitiva.
-
-En conclusión, **XGBoost optimizado con GridSearchCV es el principal candidato entre los modelos optimizados**, por su mayor Recall y menor cantidad de falsos negativos en ese grupo. Su elección frente al Árbol de Decisión base debe considerar el costo real de ambos tipos de error y el criterio definido para el negocio.
+El Árbol de Decisión base detectó 308 abandonos, seis más que XGBoost con GridSearchCV, y generó 42 falsos positivos adicionales. Frente a GridSearchCV, la configuración seleccionada evita 68 falsos positivos y detecta 21 abandonos menos. La sección 9 cuantifica cómo se traducen esas diferencias en ingresos, costos y ROI bajo los mismos supuestos de campaña.
 
 ## **7.2 Modelo de Regresión**
 ### **7.2.1 Preparación para el modelado**
@@ -729,14 +717,15 @@ En conjunto, la Regresión Lineal obtuvo los mejores resultados numéricos, con 
 
 ### **7.2.4 Selección del modelo para el negocio**
 
-La Regresión Lineal obtuvo el mejor rendimiento numérico, con un MAE de 11,93 meses y un R² de 0,6454. Sin embargo, el Árbol de Decisión optimizado mediante RandomizedSearchCV alcanzó resultados cercanos, con un MAE de 12,14 meses y un R² de 0,6305.
+Se selecciona la **Regresión Lineal** para estimar la antigüedad del cliente. En el conjunto de prueba logró un MAE de 11,9307 meses, un RMSE de 14,9414 meses y un R² de 0,6454. El mejor Árbol Regresor obtuvo 12,1390 meses de MAE, 15,2520 meses de RMSE y un R² de 0,6305. Las dos búsquedas de la Regresión Lineal produjeron las mismas métricas. El criterio de selección fue reducir el error de estimación.
 
-Aunque la Regresión Lineal presenta menores errores, se propone considerar provisionalmente el Árbol de Decisión optimizado por su facilidad de interpretación, ya que permite representar las estimaciones mediante reglas y puntos de corte sobre las características de los clientes. Su MAE supera al de la Regresión Lineal en aproximadamente 0,21 meses (unos 6 días).
-
-Por lo tanto, la elección del Árbol de Decisión responde principalmente a su interpretabilidad y no a que haya obtenido las mejores métricas globales. Su uso posterior debe considerar esta diferencia de rendimiento y el objetivo específico de la estimación.
+La variable estimada corresponde a meses acumulados hasta el registro de cada cliente. La proyección de ingresos usa un horizonte futuro de campaña y requiere medir la permanencia posterior a la oferta para calibrarlo.
 
 # **8. Implementación de Modelos de Aprendizaje No Supervisado**
 ## **8.1 Segmentación**
+
+El objetivo es agrupar clientes según sus características y patrones de consumo. Se utilizó K-Means para formar los grupos, la inercia y el coeficiente Silhouette para orientar la selección de su número, y PCA para visualizarlos en dos dimensiones. El abandono se usa después para caracterizar los grupos.
+
 ### **8.1.1 Preparación para el modelado**
 #### **Selección de variables segmentadoras**
 
@@ -844,6 +833,29 @@ Las categorías predominantes permiten complementar estos resultados:
 - **Clúster 2 – Cliente de telefonía básica y bajo gasto:** presenta los cargos mensuales más bajos y la menor tasa de abandono. Se recomienda mantener la calidad del servicio y evitar campañas costosas que no respondan a sus necesidades.
 
 Los resultados permiten identificar perfiles con distintos niveles de abandono y características de consumo. En particular, el clúster 1 representa el principal segmento de atención para las estrategias de retención. Estas asociaciones ayudan a orientar las decisiones comerciales, aunque no demuestran por sí solas las causas del abandono.
+
+# **9. Conclusiones e impacto de la campaña de retención**
+
+Se seleccionó **XGBoost con RandomizedSearchCV** para priorizar los contactos de retención y **Regresión Lineal** para estimar la antigüedad. La estimación económica se calculó sobre el conjunto de prueba de clasificación (1.409 clientes), a partir de las matrices de confusión. La segmentación complementa la selección al identificar al clúster 1 como el de mayor proporción de abandono (47,1 %).
+
+## **Proyección de Ingresos Recuperados y ROI de la Retención**
+
+El escenario supone que la campaña evita el **20 %** de los abandonos detectados y conserva **3 meses** de facturación a **50 unidades monetarias (u. m.) mensuales** por cliente. El costo medio de **10 u. m. por cliente contactado** incluye la gestión del contacto y los incentivos esperados. Se usaron los mismos supuestos para los tres modelos.
+
+- **Contactos** = verdaderos positivos + falsos positivos.
+- **Ingresos recuperados estimados** = verdaderos positivos × 20 % × 3 × 50 u. m.
+- **Costo de campaña** = contactos × 10 u. m.
+- **ROI estimado** = (ingresos recuperados estimados − costo de campaña) ÷ costo de campaña × 100.
+
+| Modelo | Abandonos detectados | Falsos positivos | Contactos | Ingresos recuperados (u. m.) | Costo (u. m.) | Saldo (u. m.) | ROI |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Árbol de Decisión base | 308 | 339 | 647 | 9.240 | 6.470 | 2.770 | 42,81 % |
+| XGBoost con GridSearchCV | 302 | 297 | 599 | 9.060 | 5.990 | 3.070 | 51,25 % |
+| **XGBoost con RandomizedSearchCV** | **281** | **229** | **510** | **8.430** | **5.100** | **3.330** | **65,29 %** |
+
+Frente a XGBoost con GridSearchCV, el Árbol base requiere 48 contactos adicionales, 42 de ellos a clientes que permanecieron. En el escenario eso aumenta el costo en 480 u. m. para recuperar 180 u. m. adicionales. XGBoost con RandomizedSearchCV consigue el mayor ROI y saldo entre las tres alternativas del escenario, por lo que se selecciona para priorizar los contactos.
+
+Para medir la **Tasa de Retención Predictiva** e incorporar valores observados a la proyección, un piloto asignará al azar a los clientes señalados entre el grupo que recibe la oferta y el grupo de control. La mejora en la permanencia, dividida por la tasa de abandono del grupo de control, estima la proporción de abandonos evitados. El piloto también registrará la aceptación de la oferta, los cargos mensuales y el costo efectivo de la campaña.
 
 # **Matriz de responsabilidades (RACI)**
 Esta herramienta de gestión de proyectos permite estructurar, clarificar y asignar los roles dentro de las distintas actividades de un proceso.
