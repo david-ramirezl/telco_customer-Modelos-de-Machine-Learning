@@ -883,3 +883,50 @@ A continuación se presenta la asignación de roles y responsabilidades para cad
 | **Preparación Defensa**: Elaboración de presentación y estudio cruzado de los modelos. | R/A | R/A |
 | **Optimización de hiperparámetros**: Implementar algoritmos de optimización para modelos. | R/A | C |
 | **Importancia de características** | R/A | C |
+
+# **9. Limitaciones y aspectos éticos del proyecto**
+## **9.1 Limitaciones**
+**Falta de variables clave en los datos** 
+Los puntajes bajos en las métricas (como la precisión de los clasificadores, el $R^2$ de regresión o el solapamiento en los grupos) sugieren que el conjunto de datos carece de variables críticas del negocio. No contamos con registros sobre la calidad técnica del servicio (cortes o caídas de red), historial de reclamos en atención al cliente, consumo real de datos o ofertas de la competencia, factores que influyen directamente en la decisión de irse.
+
+**Sobreajuste al optimizar hiperparámetros**
+Los rangos de prueba se acotaron para equilibrar el tiempo de cómputo y evitar modelos excesivamente complejos. Sin embargo, al permitir que los árboles crecieran sin límite de profundidad (max_depth=None) en Random Forest (GridSearchCV), el modelo memorizó los datos de entrenamiento (F1 de 0,784 en entrenamiento frente a 0,6323 en prueba). Este sobreajuste redujo su capacidad para predecir casos nuevos y bajó su detección de abandonos frente al modelo base (que estaba limitado a 5 niveles de profundidad).
+
+**Visión histórica de la antigüedad (tenure)**
+El modelo de regresión calcula cuántos meses lleva el cliente hasta hoy, pero no predice cuánto tiempo extra se quedará después de recibir una oferta de retención. Para proyectar ingresos futuros con exactitud, se necesita hacer seguimiento a los clientes tras aplicar las campañas.
+
+**Fronteras difusas entre grupos**
+El Silhouette Score de 0,2598 y el 45,8 % de información explicada en el gráfico PCA muestran que los grupos se superponen parcialmente. Esto es normal en datos de consumo humano, ya que distintos perfiles comparten servicios base (como la fibra óptica) y sus hábitos cambian de forma gradual.
+
+**Supuestos financieros fijos**
+El cálculo del ROI asume que las ofertas retienen al 20 % de los contactados y que cada cliente aporta 50 u. m. mensuales, sin considerar que distintos perfiles pueden reaccionar diferente a los descuentos o tener costos de retención variables.
+
+## **9.2 Aspectos éticos**
+
+**Protección de la privacidad** 
+Los identificadores originales fueron reemplazados mediante encriptación irreversible (SHA-256 en customerID_Hash), asegurando que ningún análisis exponga datos personales de los clientes.
+
+**Prevención de discriminación**
+Aunque el análisis inicial mostró que los adultos mayores (SeniorCitizen) tienen una tasa de abandono más alta (41,7 %), los modelos y estrategias comerciales se basan en hábitos de consumo y tipo de contrato, evitando segmentar o discriminar por edad u otros datos demográficos sensibles.
+
+**Uso positivo de las alertas** 
+Las predicciones del modelo deben usarse únicamente para ofrecer beneficios, mejoras de servicio o soporte preventivo. De este modo, si el modelo comete un error y marca a un cliente que no pensaba irse (Falso Positivo), este solo recibirá una mejor atención y nunca una penalización o restricción en su servicio.
+
+# **10. Conclusiones**
+El uso combinado de modelos predictivos y de agrupación permitió entender por qué se van los clientes y traducir los resultados técnicos en decisiones financieras concretas:
+
+-**Clasificación y Rentabilidad**: El modelo XGBoost optimizado (GridSearchCV) fue la mejor opción para el negocio. Detectó al 80,75 % de los clientes en riesgo (302 de 374 abandonos) y mantuvo controladas las falsas alarmas (297 casos). Esto permite ejecutar campañas de retención con un ROI estimado del 51,25 %, superando al Árbol de Decisión base (42,81 %) al evitar gastos innecesarios en contactos equivocados.
+
+-**Regresión y Permanencia**: La Regresión Lineal superó al Árbol de Decisión al estimar la antigüedad de los clientes (tenure), logrando un margen de error promedio (MAE) de 11,93 meses y explicando el 64,54 % de la variación de los datos ($R^2$). Esto entrega una base clara para calcular la permanencia histórica según los servicios contratados.
+
+-**Segmentación de Clientes**: El modelo K-Means ($K=3$) dividió la cartera en tres perfiles claros sin mirar previamente quién abandonó. El Clúster 1 (clientes con fibra óptica, contrato mensual, pago con cheque electrónico y sin servicios de soporte ni seguridad) concentró una tasa de abandono del 47,1 %, muy por encima del 11,4 % y 7,4 % de los otros dos grupos.
+
+# **11. Recomendaciones para el negocio**
+
+-**Priorizar al Clúster 1**: Enfocar el presupuesto de retención en los clientes que XGBoost marque en riesgo y que pertenezcan al Clúster 1, ya que tienen la mayor probabilidad de fuga y pagan cargos mensuales altos ($73,90 en promedio).
+
+-**Fidelizar con servicios adicionales (Cross-Selling)**: En lugar de dar solo descuentos en la tarifa, incentivar el paso de contratos mensuales a anuales regalando meses de Soporte Técnico o Seguridad en Línea (servicios que caracterizan al Clúster 0 de baja fuga) y premiar la inscripción al pago automático.
+
+-**Ahorrar presupuesto en clientes estables**: No enviar ofertas costosas de retención al Clúster 2 (telefonía básica, gasto bajo de $21,08 y solo 7,4 % de abandono), limitándose a mantener la calidad del servicio actual.
+
+-**Validar con pruebas A/B**: Aplicar el experimento propuesto en los KPIs (comparar un grupo que recibe la oferta frente a otro que no la recibe) durante tres meses para medir la Tasa de Retención Predictiva real y ajustar los cálculos financieros.
