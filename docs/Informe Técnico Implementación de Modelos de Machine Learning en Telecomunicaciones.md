@@ -913,8 +913,7 @@ Los identificadores originales fueron reemplazados mediante encriptación irreve
 **Prevención de discriminación**:
 Aunque el análisis inicial mostró que los adultos mayores (SeniorCitizen) tienen una tasa de abandono más alta (41,7 %), los modelos y estrategias comerciales se basan en hábitos de consumo y tipo de contrato, evitando segmentar o discriminar por edad u otros datos demográficos sensibles.
 
-**Uso positivo de las alertas** 
-
+**Uso positivo de las alertas** :
 Las predicciones del modelo deben usarse únicamente para ofrecer beneficios, mejoras de servicio o soporte preventivo. De este modo, si el modelo comete un error y marca a un cliente que no pensaba irse (Falso Positivo), este solo recibirá una mejor atención y nunca una penalización o restricción en su servicio.
 
 # **10. Conclusiones**
