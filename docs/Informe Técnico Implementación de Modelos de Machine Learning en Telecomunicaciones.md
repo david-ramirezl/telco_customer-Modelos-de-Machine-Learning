@@ -886,34 +886,28 @@ A continuación se presenta la asignación de roles y responsabilidades para cad
 
 # **9. Limitaciones y aspectos éticos del proyecto**
 ## **9.1 Limitaciones**
-**Falta de variables clave en los datos** 
 
+**Falta de variables clave en los datos**:
 Los puntajes bajos en las métricas (como la precisión de los clasificadores, el $R^2$ de regresión o el solapamiento en los grupos) sugieren que el conjunto de datos carece de variables críticas del negocio. No contamos con registros sobre la calidad técnica del servicio (cortes o caídas de red), historial de reclamos en atención al cliente, consumo real de datos o ofertas de la competencia, factores que influyen directamente en la decisión de irse.
 
-**Sobreajuste al optimizar hiperparámetros**
-
+**Sobreajuste al optimizar hiperparámetros**:
 Los rangos de prueba se acotaron para equilibrar el tiempo de cómputo y evitar modelos excesivamente complejos. Sin embargo, al permitir que los árboles crecieran sin límite de profundidad (max_depth=None) en Random Forest (GridSearchCV), el modelo memorizó los datos de entrenamiento (F1 de 0,784 en entrenamiento frente a 0,6323 en prueba). Este sobreajuste redujo su capacidad para predecir casos nuevos y bajó su detección de abandonos frente al modelo base (que estaba limitado a 5 niveles de profundidad).
 
-**Visión histórica de la antigüedad (tenure)**
-
+**Visión histórica de la antigüedad (tenure)**:
 El modelo de regresión calcula cuántos meses lleva el cliente hasta hoy, pero no predice cuánto tiempo extra se quedará después de recibir una oferta de retención. Para proyectar ingresos futuros con exactitud, se necesita hacer seguimiento a los clientes tras aplicar las campañas.
 
-**Fronteras difusas entre grupos**
-
+**Fronteras difusas entre grupos**:
 El Silhouette Score de 0,2598 y el 45,8 % de información explicada en el gráfico PCA muestran que los grupos se superponen parcialmente. Esto es normal en datos de consumo humano, ya que distintos perfiles comparten servicios base (como la fibra óptica) y sus hábitos cambian de forma gradual.
 
-**Supuestos financieros fijos**
-
+**Supuestos financieros fijos**:
 El cálculo del ROI asume que las ofertas retienen al 20 % de los contactados y que cada cliente aporta 50 u. m. mensuales, sin considerar que distintos perfiles pueden reaccionar diferente a los descuentos o tener costos de retención variables.
 
 ## **9.2 Aspectos éticos**
 
-**Protección de la privacidad** 
-
+**Protección de la privacidad**:
 Los identificadores originales fueron reemplazados mediante encriptación irreversible (SHA-256 en customerID_Hash), asegurando que ningún análisis exponga datos personales de los clientes.
 
-**Prevención de discriminación**
-
+**Prevención de discriminación**:
 Aunque el análisis inicial mostró que los adultos mayores (SeniorCitizen) tienen una tasa de abandono más alta (41,7 %), los modelos y estrategias comerciales se basan en hábitos de consumo y tipo de contrato, evitando segmentar o discriminar por edad u otros datos demográficos sensibles.
 
 **Uso positivo de las alertas** 
