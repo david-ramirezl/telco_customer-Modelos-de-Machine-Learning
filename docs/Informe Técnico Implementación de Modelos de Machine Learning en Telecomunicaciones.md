@@ -904,6 +904,9 @@ El cálculo del ROI asume que las ofertas retienen al 20 % de los contactados y 
 
 ## **9.2 Aspectos éticos**
 
+**Mitigación del sesgo por desbalance en la variable objetivo**: 
+Dado que los clientes que abandonan representan solo el 26,5 % de los datos frente al 73,5 % que permanece, existía el riesgo de que los algoritmos ignoraran a la clase minoritaria para favorecer la exactitud global. Este sesgo estadístico se corrigió aplicando muestreo estratificado en la partición de datos (stratify=y) y ajustando los pesos de las clases durante el entrenamiento (class_weight='balanced' y scale_pos_weight en XGBoost), asegurando que el modelo detecte equitativamente a los usuarios en riesgo sin subestimar su comportamiento.
+
 **Protección de la privacidad**:
 Los identificadores originales fueron reemplazados mediante encriptación irreversible (SHA-256 en customerID_Hash), asegurando que ningún análisis exponga datos personales de los clientes.
 
