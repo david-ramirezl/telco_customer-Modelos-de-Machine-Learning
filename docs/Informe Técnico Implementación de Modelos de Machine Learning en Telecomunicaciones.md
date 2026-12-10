@@ -291,6 +291,19 @@ Los modelos base se configuraron con los siguientes parámetros:
 | Random Forest | 100 árboles, profundidad máxima de 5 niveles y ponderación balanceada de clases. |
 | XGBoost | 100 estimadores, profundidad máxima de 5 niveles, tasa de aprendizaje de 0,1 y ponderación de clases de 2,768. |
 
+#### **Acerca de los rangos de hiperparámetros**
+
+Los rangos evaluados permiten comparar distintos niveles de complejidad, capacidad predictiva y costo computacional.
+
+- **Número de estimadores:** se evaluaron entre 100 y 500 árboles para analizar si aumentar su cantidad mejora la estabilidad de las predicciones.
+- **Profundidad máxima:** se probaron árboles de distintas profundidades para controlar su complejidad y evaluar el riesgo de sobreajuste.
+- **Cantidad mínima de muestras:** se ajustaron los requisitos para dividir nodos y formar hojas, limitando la creación de reglas demasiado específicas.
+- **Tasa de aprendizaje:** en XGBoost se evaluaron valores entre 0,01 y 0,1 para controlar la contribución de cada nuevo árbol.
+- **Submuestreo:** se probaron proporciones entre 0,7 y 1,0 para evaluar el efecto de utilizar diferentes cantidades de registros y características durante el entrenamiento de XGBoost.
+- **Ponderación de clases:** se evaluaron distintas configuraciones para determinar su efecto sobre la detección de abandonos y las falsas alarmas.
+
+RandomizedSearchCV permitió explorar un espacio de búsqueda más amplio con una cantidad limitada de iteraciones, mientras que GridSearchCV evaluó exhaustivamente un conjunto más acotado de combinaciones.
+
 Ambos utilizaron las mismas particiones de entrenamiento y prueba que los modelos individuales, junto con sus respectivos pipelines de ingeniería de características y preprocesamiento.
 
 **Resultados iniciales en el conjunto de prueba:**
@@ -918,12 +931,12 @@ El modelo de regresión calcula cuántos meses lleva el cliente hasta hoy, pero 
 El Silhouette Score de 0,2598 y el 45,8 % de información explicada en el gráfico PCA muestran que los grupos se superponen parcialmente. Esto es normal en datos de consumo humano, ya que distintos perfiles comparten servicios base (como la fibra óptica) y sus hábitos cambian de forma gradual.
 
 **Supuestos financieros fijos**:
-El cálculo del ROI asume que las ofertas retienen al 20 % de los contactados y que cada cliente aporta 50 u. m. mensuales, sin considerar que distintos perfiles pueden reaccionar diferente a los descuentos o tener costos de retención variables.
+El cálculo del ROI supone que la campaña evita el 20 % de los abandonos detectados, conserva tres meses de facturación por cada cliente retenido y considera una cuota mensual de referencia de 50 u. m. y un costo promedio de 10 u. m. por contacto. Estos valores son supuestos del proyecto y deberán validarse mediante campañas reales, considerando las diferencias de consumo y respuesta entre los clientes.
 
 ## **9.2 Aspectos éticos**
 
 **Mitigación del sesgo por desbalance en la variable objetivo**: 
-Dado que los clientes que abandonan representan solo el 26,5 % de los datos frente al 73,5 % que permanece, existía el riesgo de que los algoritmos ignoraran a la clase minoritaria para favorecer la exactitud global. Este sesgo estadístico se corrigió aplicando muestreo estratificado en la partición de datos (stratify=y) y ajustando los pesos de las clases durante el entrenamiento (class_weight='balanced' y scale_pos_weight en XGBoost), asegurando que el modelo detecte equitativamente a los usuarios en riesgo sin subestimar su comportamiento.
+Dado que los clientes que abandonan representan solo el 26,5 % de los datos frente al 73,5 % que permanece, existía el riesgo de que los algoritmos ignoraran a la clase minoritaria para favorecer la exactitud global. Este riesgo estadístico se redujo aplicando muestreo estratificado en la partición de datos (stratify=y) y ajustando los pesos de las clases durante el entrenamiento (class_weight='balanced' y scale_pos_weight en XGBoost), asegurando que el modelo detecte equitativamente a los usuarios en riesgo sin subestimar su comportamiento.
 
 **Protección de la privacidad:**
 Los identificadores originales fueron reemplazados mediante la función hash SHA-256 como medida de seudonimización. Además, se excluyeron los identificadores del proceso de modelado. Estas medidas reducen la exposición de los identificadores originales, aunque no garantizan la anonimización completa de los datos.
@@ -933,6 +946,10 @@ El análisis exploratorio identificó diferencias en las tasas de abandono segú
 
 **Uso positivo de las alertas:**
 Las predicciones del modelo deben usarse únicamente para ofrecer beneficios, mejoras de servicio o soporte preventivo. De este modo, si el modelo comete un error y marca a un cliente que no pensaba irse (Falso Positivo), este solo recibirá una mejor atención y nunca una penalización o restricción en su servicio.
+
+**Equidad en las campañas de fidelización:**
+
+Concentrar los descuentos exclusivamente en clientes con riesgo de abandono podría generar un trato desfavorable hacia quienes mantienen una relación estable con la empresa. Por ello, las campañas de retención deben complementarse con beneficios que reconozcan la antigüedad y fidelidad de los clientes, independientemente de su probabilidad de abandono.
 
 **Limitaciones de la evaluación ética:**
 Antes de utilizar el modelo en una campaña real, se recomienda comparar su desempeño entre distintos grupos demográficos, revisar las diferencias en las tasas de error y establecer controles de acceso a los datos de los clientes.
