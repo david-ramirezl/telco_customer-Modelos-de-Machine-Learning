@@ -1,6 +1,6 @@
 # Análisis de Datos y Machine Learning de Fuga de Clientes en Telecomunicaciones
 
-Proyecto académico de análisis de datos y Machine Learning aplicado al abandono de clientes (*churn*) en una empresa de telecomunicaciones. El trabajo utiliza el conjunto de datos **Telco Customer Churn** para explorar el comportamiento de los clientes y desarrollar modelos que aborden tres tareas: clasificación del abandono, estimación de la permanencia y segmentación de clientes.
+Proyecto académico de análisis de datos y Machine Learning aplicado al abandono de clientes (*churn*) en una empresa de telecomunicaciones. El trabajo utiliza el conjunto de datos **Telco Customer Churn** para explorar el comportamiento de los clientes y desarrollar modelos que aborden tres tareas: clasificación del abandono, estimación de la antiguedad y segmentación de clientes.
 
 En la parte de clasificación se estudian principalmente los modelos de ensamble **Random Forest** y **XGBoost**. Los árboles de decisión se utilizan como modelos de referencia para comparar su desempeño.
 

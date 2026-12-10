@@ -907,14 +907,17 @@ El cálculo del ROI asume que las ofertas retienen al 20 % de los contactados y 
 **Mitigación del sesgo por desbalance en la variable objetivo**: 
 Dado que los clientes que abandonan representan solo el 26,5 % de los datos frente al 73,5 % que permanece, existía el riesgo de que los algoritmos ignoraran a la clase minoritaria para favorecer la exactitud global. Este sesgo estadístico se corrigió aplicando muestreo estratificado en la partición de datos (stratify=y) y ajustando los pesos de las clases durante el entrenamiento (class_weight='balanced' y scale_pos_weight en XGBoost), asegurando que el modelo detecte equitativamente a los usuarios en riesgo sin subestimar su comportamiento.
 
-**Protección de la privacidad**:
-Los identificadores originales fueron reemplazados mediante encriptación irreversible (SHA-256 en customerID_Hash), asegurando que ningún análisis exponga datos personales de los clientes.
+**Protección de la privacidad:**
+Los identificadores originales fueron reemplazados mediante la función hash SHA-256 como medida de seudonimización. Además, se excluyeron los identificadores del proceso de modelado. Estas medidas reducen la exposición de los identificadores originales, aunque no garantizan la anonimización completa de los datos.
 
-**Prevención de discriminación**:
-Aunque el análisis inicial mostró que los adultos mayores (SeniorCitizen) tienen una tasa de abandono más alta (41,7 %), los modelos y estrategias comerciales se basan en hábitos de consumo y tipo de contrato, evitando segmentar o discriminar por edad u otros datos demográficos sensibles.
+**Prevención de discriminación:**
+El análisis exploratorio identificó diferencias en las tasas de abandono según la edad. Para reducir el riesgo de discriminación directa, se excluyeron las variables SeniorCitizen y gender del modelo de clasificación. Sin embargo, otras características podrían estar relacionadas indirectamente con estos atributos, por lo que su exclusión no garantiza la ausencia de sesgos.
 
-**Uso positivo de las alertas** :
+**Uso positivo de las alertas:**
 Las predicciones del modelo deben usarse únicamente para ofrecer beneficios, mejoras de servicio o soporte preventivo. De este modo, si el modelo comete un error y marca a un cliente que no pensaba irse (Falso Positivo), este solo recibirá una mejor atención y nunca una penalización o restricción en su servicio.
+
+**Limitaciones de la evaluación ética:**
+Antes de utilizar el modelo en una campaña real, se recomienda comparar su desempeño entre distintos grupos demográficos, revisar las diferencias en las tasas de error y establecer controles de acceso a los datos de los clientes.
 
 # **10. Conclusiones**
 
