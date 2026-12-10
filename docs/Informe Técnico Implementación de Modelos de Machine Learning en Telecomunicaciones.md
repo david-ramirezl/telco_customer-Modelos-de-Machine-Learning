@@ -1,6 +1,6 @@
 # **Informe Técnico: Implementación de Modelos de Machine Learning en Telecomunicaciones**
 
-    - Equipo de Trabajo: Felipe Huincaman, David  Ramírez Luna
+    - Equipo de Trabajo: Felipe Huincaman, David Ramírez Luna
     - Asignatura: Machine Learning
     - Docente: Profesora Jazna Meza Hidalgo
     - Fecha de elaboración: 17 de Noviembre, 2026
@@ -8,19 +8,19 @@
 # **1. Problema de negocio**
 Para las empresas de telecomunicaciones, retener clientes es un desafío enorme. En un mercado donde los usuarios necesitan conectividad a diario, es muy fácil que se vayan a la competencia por un corte, una mala experiencia o una mejor oferta. Por esto, la tasa de abandono (churn) es uno de los mayores riesgos económicos del sector. Si consideramos que conseguir un cliente nuevo cuesta hasta cinco veces más que mantener a uno actual, no controlar la fuga se convierte en una pérdida directa de ingresos que golpea las ganancias de la empresa.
 
-Para reducir este problema, es necesario identificar a los clientes en riesgo de abandono y comprender sus características. Desde el análisis de datos, el proyecto busca responder tres preguntas: ¿Cómo se agrupan los clientes según sus hábitos de consumo y facturación?, ¿Qué clientes presentan características asociadas al abandono? y ¿Qué tan bien se puede estimar su antigüedad a partir de los servicios contratados y las características de su cuenta?
+Para reducir este problema, es necesario identificar a los clientes en riesgo de abandono y comprender sus características. Desde el análisis de datos, el proyecto busca responder tres preguntas: ¿Cómo se agrupan los clientes según sus hábitos de consumo y facturación?, ¿Qué clientes presentan características asociadas al abandono? y ¿Qué tan bien se puede estimar su antiguedad a partir de los servicios contratados y las características de su cuenta?
 
-Al entender los distintos perfiles mediante la segmentación, predecir con precisión quiénes se van a ir y estimar los ingresos que podría recuperar al retenerlos, la empresa puede gastar mejor su presupuesto. Esto le permite al equipo comercial enfocarse en los usuarios que generan más valor, armar campañas a la medida de cada grupo y mejorar el servicio antes de que aparezcan reclamos, haciendo que retener clientes sea la base para que la empresa siga creciendo.
+Al entender los distintos perfiles mediante la segmentación, predecir con precisión quiénes se van a ir y estimar los ingresos que podría recuperar al retenerlos, la empresa puede gastar mejor su presupuesto. Esto le permite al equipo comercial enfocarse en los usuarios que generan más valor, diseñar campañas a la medida de cada grupo y mejorar el servicio antes de que aparezcan reclamos, haciendo que retener clientes sea la base para que la empresa siga creciendo.
 
 # **2. Objetivos del proyecto**
 ## **Objetivo general del proyecto:**
-Crear una estrategia basada en datos para reducir la pérdida de dinero por el abandono de clientes en la empresa de telecomunicaciones. Esto se apoya en agrupar a los usuarios según cómo se comportan y consumen, detectar a tiempo quiénes van a cancelar, y estimar su antiguedad en la compañía. El fin de esto es armar campañas de fidelización a la medida y gastar mejor el presupuesto del equipo de retención.
+Crear una estrategia basada en datos para reducir la pérdida de dinero por el abandono de clientes en la empresa de telecomunicaciones. Esto se apoya en agrupar a los usuarios según cómo se comportan y consumen, detectar a tiempo quiénes van a cancelar, y estimar su antiguedad en la compañía. El fin de esto es diseñar campañas de fidelización a la medida y utilizar eficientemente el presupuesto del equipo de retención.
 
 ## **Objetivos específicos de etapa de Implementación de Modelos de Machine Learning:**
 1. Comprensión de la base de clientes: Analizar el historial y las características de los usuarios para encontrar los factores y motivos reales que provocan la cancelación del servicio, entregando datos confiables para tomar decisiones.
-2. Segmentación del mercado: Identificar y definir perfiles de clientes que consumen y pagan de forma similar, para que el equipo de marketing pueda armar campañas de fidelización pensadas y adaptadas para cada grupo.
+2. Segmentación del mercado: Identificar y definir perfiles de clientes que consumen y pagan de forma similar, para que el equipo de marketing pueda diseñar campañas de fidelización pensadas y adaptadas para cada grupo.
 3. Detección de fugas: Identificar con anticipación a los clientes que tienen una alta probabilidad de abandonar la compañía, entregando alertas tempranas para poder actuar antes de que el usuario cierre su cuenta.
-4. Estimación de la antigüedad y proyección de ingresos: Estimar la antigüedad de los clientes y calcular, por separado, los ingresos que podría conservar la empresa al evitar abandonos, considerando los resultados de clasificación y los supuestos financieros definidos.
+4. Estimación de la antiguedad y proyección de ingresos: Estimar la antiguedad de los clientes y calcular, por separado, los ingresos que podría conservar la empresa al evitar abandonos, considerando los resultados de clasificación y los supuestos financieros definidos.
 5. Validación de la solución: Asegurar que los modelos predictivos sean precisos y confiables, garantizando que las estrategias comerciales y la inversión en retención se basen en cálculos reales que reduzcan los gastos por falsas alarmas o fugas que no vimos venir.
 6. Responsabilidad ética: Revisar el impacto comercial y social del proyecto, asegurando que se respete la privacidad de los clientes, que sus datos se usen de forma transparente y que no haya sesgos ni discriminación al armar las campañas de fidelización.
 
@@ -54,7 +54,7 @@ Para estructurar y ejecutar este proyecto se adoptó la metodología CRISP-DM, a
     - Revisión de Calidad: Se verificó que no existían registros duplicados ni valores atípicos extremos en las variables numéricas utilizando el método del Rango Intercuartil (IQR). 
 4. Modelado: Con los datos procesados mediante pipelines de Scikit-Learn, el desarrollo se dividió en tres enfoques:
     - Clasificación: Modelos supervisados para predecir la probabilidad de que un cliente abandone el servicio.
-    - Regresión: Algoritmos supervisados para estimar la antigüedad registrada de los clientes, expresada en meses, utilizando sus características, servicios contratados e información de facturación.
+    - Regresión: Algoritmos supervisados para estimar la antiguedad registrada de los clientes, expresada en meses, utilizando sus características, servicios contratados e información de facturación.
     - Segmentación (Clustering): Algoritmos no supervisados para agrupar clientes con comportamientos similares y detectar anomalías.
 5. Evaluación: El desempeño de los modelos se evaluó primero mediante métricas matemáticas (como Exactitud, Precisión y Recall). Luego, esos resultados se conectaron con los KPIs de negocio para medir su utilidad real para la empresa. 
 6. Despliegue: La solución se entrega mediante un repositorio que reúne el código fuente, los datos, el notebook, las dependencias, los resultados y la documentación técnica.
@@ -123,7 +123,7 @@ Las variables numéricas presentan las siguientes estadísticas:
 | `MonthlyCharges` | 64,76 | 70,35 | 30,09 | 18,25 | 118,75 |
 | `TotalCharges` | 2283,30 | 1397,48 | 2266,77 | 18,80 | 8684,80 |
 
-La antigüedad presenta una distribución con concentraciones de clientes nuevos y clientes con una permanencia prolongada. Los cargos totales muestran una asimetría positiva, con una mayor concentración de valores bajos y una cola hacia montos más altos.
+La antiguedad presenta una distribución con concentraciones de clientes nuevos y clientes con una permanencia prolongada. Los cargos totales muestran una asimetría positiva, con una mayor concentración de valores bajos y una cola hacia montos más altos.
 
 ### **Ciclo de Vida y Costos según el Abandono**
 
@@ -131,11 +131,11 @@ Al comparar los promedios de las variables numéricas según la variable `Churn`
 
 | Variable | Clientes activos | Clientes que abandonaron |
 |---|---:|---:|
-| Antigüedad (`tenure`) | 37,57 meses | 17,98 meses |
+| antiguedad (`tenure`) | 37,57 meses | 17,98 meses |
 | Cargos mensuales (`MonthlyCharges`) | $61,27 | $74,44 |
 | Cargos totales (`TotalCharges`) | $2555,34 | $1531,80 |
 
-Los clientes que abandonaron el servicio presentan una antigüedad promedio menor y cargos mensuales superiores. En cambio, quienes permanecen acumulan un mayor monto de facturación total, lo que se relaciona con su mayor tiempo de permanencia.
+Los clientes que abandonaron el servicio presentan una antiguedad promedio menor y cargos mensuales superiores. En cambio, quienes permanecen acumulan un mayor monto de facturación total, lo que se relaciona con su mayor tiempo de permanencia.
 
 En el análisis de correlación de Pearson también se identificó una relación positiva entre `tenure` y `TotalCharges` (0,826). Respecto al abandono, se obtuvo una correlación negativa con `tenure` (-0,352), mientras que `MonthlyCharges` presentó una relación positiva (0,193) y `TotalCharges` una relación negativa (-0,199).
 
@@ -165,9 +165,9 @@ La selección de los algoritmos consideró el objetivo de cada tarea, las caract
 - **Random Forest:** combina varios árboles entrenados en paralelo para reducir la variabilidad de las predicciones.
 - **XGBoost:** construye árboles de forma secuencial, buscando corregir los errores de los anteriores.
 
-**Regresión:** El objetivo es estimar la antigüedad del cliente (`tenure`), una variable numérica expresada en meses. Se seleccionaron dos enfoques:
+**Regresión:** El objetivo es estimar la antiguedad del cliente (`tenure`), una variable numérica expresada en meses. Se seleccionaron dos enfoques:
 
-- **Regresión Lineal:** permite representar relaciones lineales entre las variables predictoras y la antigüedad.
+- **Regresión Lineal:** permite representar relaciones lineales entre las variables predictoras y la antiguedad.
 - **Árbol de Decisión Regresor:** permite identificar relaciones no lineales mediante reglas y divisiones de los datos.
 
 ## **7.1 Clasificación**
@@ -189,15 +189,15 @@ Para las variables numéricas se utilizó la correlación de Pearson. La relaci�
   <em>Matriz de Correlación</em>
 </p>
 
-La limpieza final de los datos no se hizo solo con cortes estadísticos estrictos; al revisar los gráficos, decidimos dejar variables como la facturación electrónica (PaperlessBilling), ya que mostraban tendencias muy claras sobre la fuga de clientes, a pesar de que su correlación matemática fuera más baja.
+La selección de características no se hizo solo con cortes estadísticos estrictos; al revisar los gráficos, decidimos dejar variables como la facturación electrónica (PaperlessBilling), ya que mostraban tendencias muy claras sobre la fuga de clientes, a pesar de que su correlación matemática fuera más baja.
 
 #### **Ingeniería de características**
 Para representar mejor el comportamiento del usuario, creamos un transformador personalizado (TelcoFeatureEngineer) que se integra directamente al flujo del modelo. Este código de Python generó cinco variables nuevas:
 
-- Total_Servicios_Extra: Suma de hasta seis servicios adicionales contratados, para medir qué tan "comprometido" está el cliente a la empresa.
-- Pago_Automatico: Variable binaria que indica si el cliente usa pago automático, lo que ayuda a evaluar si hay trabas o problemas en el cobro mensual.
-- Vive_Solo: Medida de apoyo familiar generada al revisar si el cliente no tiene pareja ni dependientes.
-- Aumento_Tarifa: Diferencia calculada entre el cargo mensual actual y el promedio histórico que ha pagado el usuario.
+- Total_Servicios_Extra: Cantidad de servicios adicionales contratados, entre cero y seis, para medir qué tan "comprometido" está el cliente a la empresa.
+- Pago_Automatico: Indicador del uso de métodos de pago automático.
+- Vive_Solo: Indicador de clientes que declaran no tener pareja ni dependientes.
+- Aumento_Tarifa: Diferencia entre el cargo mensual actual y el cargo mensual histórico promedio.
 - Perfil_Alto_Riesgo: Variable binaria que marca a los clientes que tienen contrato mes a mes y además usan fibra óptica.
 
 Al mismo tiempo, este paso descartó columnas que no aportaban valor (como el género o el servicio telefónico) y eliminó las variables originales que ya estaban resumidas en las nuevas, dejando el dataset más limpio.
@@ -258,7 +258,7 @@ El ROC-AUC obtenido fue de 0,814, el valor más bajo entre los tres modelos inic
 </p>
 
 #### **Modelo de Árbol de Decisión (DecisionTreeClassifier)**
-- Transformaciones específicas: A diferencia de los otros modelos, para el árbol de decisión armamos un pipeline numérico aparte que solo rellena los valores faltantes (SimpleImputer). No hicimos escalamiento ni tratamos los valores atípicos, porque los modelos de árboles dividen los datos usando reglas lógicas y no les afecta la escala de las variables.
+- Transformaciones específicas: A diferencia de los otros modelos, para el árbol de decisión armamos un pipeline numérico aparte que aplica imputación de valores faltantes (SimpleImputer). No hicimos escalamiento ni tratamos los valores atípicos, porque los modelos de árboles dividen los datos usando reglas lógicas y no les afecta la escala de las variables.
 - Configuración del modelo: Usamos DecisionTreeClassifier limitando su profundidad a 5 niveles (max_depth=5). Esta regla es clave para que el modelo no se sobreajuste (que no memorice los datos de entrenamiento). Además mantuvimos el peso balanceado para las clases.
 - Métricas de rendimiento: El árbol logró una Exactitud general del 71.3%. Al predecir las fugas, tuvo la Precisión más baja (0.476), pero destacó consiguiendo el Recall más alto de todos los modelos (0.824), con un F1-Score de 0.603. Sus gráficos y el AUC están aquí:
 
@@ -687,7 +687,7 @@ Con el modelo seleccionado, el supuesto del 20 % equivale a unos **60 abandonos 
 ## **7.2 Modelo de Regresión**
 ### **7.2.1 Preparación para el modelado**
 #### **Criterios de selección de variables para el modelo**
-Se seleccionó `tenure` como variable objetivo, ya que representa la antigüedad registrada de cada cliente en la compañía, expresada en meses. El modelo busca estimar este valor utilizando otras características del cliente, sus servicios contratados y su información de facturación.
+Se seleccionó `tenure` como variable objetivo, ya que representa la antiguedad registrada de cada cliente en la compañía, expresada en meses. El modelo busca estimar este valor utilizando otras características del cliente, sus servicios contratados y su información de facturación.
 
 Se utilizó la correlación de Pearson como referencia para analizar la relación entre las variables y `tenure`. Sin embargo, la selección final también consideró el tipo de variable y su utilidad para el modelo. Se definieron las siguientes características predictoras:
 
@@ -698,7 +698,7 @@ Se utilizó la correlación de Pearson como referencia para analizar la relació
 | Nominales	| InternetService, PaymentMethod, TechSupport, StreamingTV, StreamingMovies, DeviceProtection, OnlineSecurity, OnlineBackup |
 | Ordinal	| Contract |
 
-Se excluyeron `customerID_Hash` y `Churn`, mientras que `tenure` se mantuvo como variable objetivo. `TotalCharges` no se incorporó al preprocesador, debido a su fuerte relación con la antigüedad y al riesgo de entregar al modelo información que permitiera estimarla de manera poco útil para el objetivo planteado.
+Se excluyeron `customerID_Hash` y `Churn`, mientras que `tenure` se mantuvo como variable objetivo. `TotalCharges` no se incorporó al preprocesador, debido a su fuerte relación con la antiguedad y al riesgo de entregar al modelo información que permitiera estimarla de manera poco útil para el objetivo planteado.
 
 #### **Partición de los datos**
 Los datos se dividieron en un 80% para entrenamiento (5634 registros) y un 20% para prueba (1409 registros). Se utilizó `random_state=42` para mantener la reproducibilidad. No se aplicó muestreo estratificado, ya que se trata de una tarea de regresión con una variable objetivo numérica.
@@ -710,27 +710,27 @@ La diferencia está en el escalamiento: la Regresión Lineal utiliza `MinMaxScal
 
 ### **7.2.2 Entrenamiento de modelos**
 #### **Regresión Lineal**
-Se utilizó Regresión Lineal (`LinearRegression`) como método de referencia para estimar `tenure`. Este modelo permite representar relaciones lineales entre las variables predictoras y la antigüedad del cliente.
+Se utilizó Regresión Lineal (`LinearRegression`) como método de referencia para estimar `tenure`. Este modelo permite representar relaciones lineales entre las variables predictoras y la antiguedad del cliente.
 
 <p align="center">
-  <img src="../resultados/regresion/plots/regresion_lineal_tenure.png" alt="Antigüedad observada y estimada por la Regresión Lineal" width="600"/>
+  <img src="../resultados/regresion/plots/regresion_lineal_tenure.png" alt="antiguedad observada y estimada por la Regresión Lineal" width="600"/>
   <br>
-  <em>Modelo de regresión lineal de los valores reales vs predichos por la antigüedad del cliente</em>
+  <em>Modelo de regresión lineal de los valores reales vs predichos por la antiguedad del cliente</em>
 </p>
 
 El gráfico compara los valores reales de `tenure` con las predicciones del modelo. Los puntos más cercanos a la línea de identidad (y = x) representan estimaciones más próximas a los valores observados.
 
 
 ##### **Resultados de Regresión Lineal**
-En el conjunto de prueba, la diferencia absoluta promedio entre la antigüedad estimada y la observada (MAE) fue de 11,93 meses. El R² de 0,6454 indica que el modelo explica alrededor del 64,5 % de la variación de la antigüedad en esos datos.
+En el conjunto de prueba, la diferencia absoluta promedio entre la antiguedad estimada y la observada (MAE) fue de 11,93 meses. El R² de 0,6454 indica que el modelo explica alrededor del 64,5 % de la variación de la antiguedad en esos datos.
 
 #### **Árbol de decisión para regresión**
-Se implementó `DecisionTreeRegressor` para estimar la antigüedad mediante reglas de decisión. Se estableció una profundidad máxima de 5 niveles (`max_depth=5`) y una semilla aleatoria de 42 para mantener la reproducibilidad. A diferencia de la Regresión Lineal, este modelo no requiere escalamiento numérico.
+Se implementó `DecisionTreeRegressor` para estimar la antiguedad mediante reglas de decisión. Se estableció una profundidad máxima de 5 niveles (`max_depth=5`) y una semilla aleatoria de 42 para mantener la reproducibilidad. A diferencia de la Regresión Lineal, este modelo no requiere escalamiento numérico.
 
 <p align="center">
   <img src="../resultados/regresion/plots/arbol_decision_reg.png" alt="Árbol de Decisión para Regresión" width="800"/>
   <br>
-  <em>Estructura del Árbol de Decisión para estimar la antigüedad del cliente</em>
+  <em>Estructura del Árbol de Decisión para estimar la antiguedad del cliente</em>
 </p>
 
 ##### **Resultados del Árbol Regresor**
@@ -769,7 +769,7 @@ En conjunto, la Regresión Lineal obtuvo los mejores resultados numéricos, con 
 
 ### **7.2.4 Selección del modelo de regresión**
 
-Se selecciona **Regresión Lineal** para estimar la antigüedad del cliente. En el conjunto de prueba, la diferencia absoluta promedio entre lo estimado y lo observado (MAE) fue de **11,9307 meses**, frente a **12,1390 meses** del mejor Árbol Regresor. La Regresión Lineal también explicó una mayor parte de la variación de la antigüedad, con un **R² de 0,6454**, frente a **0,6305** del árbol.
+Se selecciona **Regresión Lineal** para estimar la antiguedad del cliente. En el conjunto de prueba, la diferencia absoluta promedio entre lo estimado y lo observado (MAE) fue de **11,9307 meses**, frente a **12,1390 meses** del mejor Árbol Regresor. La Regresión Lineal también explicó una mayor parte de la variación de la antiguedad, con un **R² de 0,6454**, frente a **0,6305** del árbol.
 
 La variable `tenure` mide los meses que el cliente ya lleva en la empresa. Para calcular los ingresos recuperados, el ejemplo usa tres meses de facturación futura. Para estimar esa duración con una regresión se necesitarían datos de cuánto tiempo permanecen los clientes después de recibir la oferta.
 
@@ -781,7 +781,7 @@ El objetivo es agrupar clientes según sus características y patrones de consum
 ### **8.1.1 Preparación para el modelado**
 #### **Selección de variables segmentadoras**
 
-Para realizar la segmentación se seleccionaron 13 características relacionadas con la antigüedad, facturación, servicios contratados y situación contractual de los clientes. Se excluyeron el identificador del cliente y la variable `Churn`, para evitar que los grupos se formaran directamente según la condición de abandono.
+Para realizar la segmentación se seleccionaron 13 características relacionadas con la antiguedad, facturación, servicios contratados y situación contractual de los clientes. Se excluyeron el identificador del cliente y la variable `Churn`, para evitar que los grupos se formaran directamente según la condición de abandono.
 
 | Tipo de variable | Características seleccionadas                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
@@ -867,7 +867,7 @@ Para caracterizar los grupos se calcularon los promedios de las variables numér
 
 | Indicador            | Clúster 0 |  Clúster 1 | Clúster 2 |
 | -------------------- | --------: | ---------: | --------: |
-| Antigüedad (meses)   |     50,19 |      19,98 |     30,55 |
+| antiguedad (meses)   |     50,19 |      19,98 |     30,55 |
 | Cargos mensuales ($) |     80,79 |      73,90 |     21,08 |
 | Cargos totales ($)   |  4.227,14 |   1.609,78 |    662,60 |
 | Tasa de abandono     |    11,4 % | **47,1 %** |     7,4 % |
@@ -880,8 +880,8 @@ Las categorías predominantes permiten complementar estos resultados:
 
 **Arquetipos y recomendaciones para el negocio**
 
-- **Clúster 0 – Cliente consolidado y multiservicio:** presenta la mayor antigüedad y facturación acumulada, junto con una baja tasa de abandono. Se recomienda mantener su satisfacción mediante beneficios de fidelización y ofertas acordes con sus servicios contratados.
-- **Clúster 1 – Cliente de fibra óptica con alto riesgo de abandono:** registra la menor antigüedad entre los grupos y una tasa de abandono de 47,1 %. Se propone priorizarlo en las campañas de retención, evaluando ofertas de contratos más largos, servicios de soporte y seguridad, e incentivos para adoptar métodos de pago automático.
+- **Clúster 0 – Cliente consolidado y multiservicio:** presenta la mayor antiguedad y facturación acumulada, junto con una baja tasa de abandono. Se recomienda mantener su satisfacción mediante beneficios de fidelización y ofertas acordes con sus servicios contratados.
+- **Clúster 1 – Cliente de fibra óptica con alto riesgo de abandono:** registra la menor antiguedad entre los grupos y una tasa de abandono de 47,1 %. Se propone priorizarlo en las campañas de retención, evaluando ofertas de contratos más largos, servicios de soporte y seguridad, e incentivos para adoptar métodos de pago automático.
 - **Clúster 2 – Cliente de telefonía básica y bajo gasto:** presenta los cargos mensuales más bajos y la menor tasa de abandono. Se recomienda mantener la calidad del servicio y evitar campañas costosas que no respondan a sus necesidades.
 
 Los resultados permiten identificar perfiles con distintos niveles de abandono y características de consumo. En particular, el clúster 1 representa el principal segmento de atención para las estrategias de retención. Estas asociaciones ayudan a orientar las decisiones comerciales, aunque no demuestran por sí solas las causas del abandono.
@@ -919,12 +919,12 @@ A continuación se presenta la asignación de roles y responsabilidades para cad
 ## **9.1 Limitaciones**
 
 **Falta de variables clave en los datos**:
-Los puntajes bajos en las métricas (como la precisión de los clasificadores, el $R^2$ de regresión o el solapamiento en los grupos) sugieren que el conjunto de datos carece de variables críticas del negocio. No contamos con registros sobre la calidad técnica del servicio (cortes o caídas de red), historial de reclamos en atención al cliente, consumo real de datos o ofertas de la competencia, factores que influyen directamente en la decisión de irse.
+Los resultados de las métricas (como la precisión de los clasificadores, el $R^2$ de regresión o el solapamiento en los grupos) sugieren que el conjunto de datos carece de variables críticas del negocio. No contamos con registros sobre la calidad técnica del servicio (cortes o caídas de red), historial de reclamos en atención al cliente, consumo real de datos o ofertas de la competencia, factores que influyen directamente en la decisión de irse.
 
 **Sobreajuste al optimizar hiperparámetros**:
 Los rangos de prueba se acotaron para equilibrar el tiempo de cómputo y evitar modelos excesivamente complejos. Sin embargo, al permitir que los árboles crecieran sin límite de profundidad (max_depth=None) en Random Forest (GridSearchCV), el modelo memorizó los datos de entrenamiento (F1 de 0,784 en entrenamiento frente a 0,6323 en prueba). Este sobreajuste redujo su capacidad para predecir casos nuevos y bajó su detección de abandonos frente al modelo base (que estaba limitado a 5 niveles de profundidad).
 
-**Visión histórica de la antigüedad (tenure)**:
+**Visión histórica de la antiguedad (tenure)**:
 El modelo de regresión calcula cuántos meses lleva el cliente hasta hoy, pero no predice cuánto tiempo extra se quedará después de recibir una oferta de retención. Para proyectar ingresos futuros con exactitud, se necesita hacer seguimiento a los clientes tras aplicar las campañas.
 
 **Fronteras difusas entre grupos**:
@@ -949,20 +949,20 @@ Las predicciones del modelo deben usarse únicamente para ofrecer beneficios, me
 
 **Equidad en las campañas de fidelización:**
 
-Concentrar los descuentos exclusivamente en clientes con riesgo de abandono podría generar un trato desfavorable hacia quienes mantienen una relación estable con la empresa. Por ello, las campañas de retención deben complementarse con beneficios que reconozcan la antigüedad y fidelidad de los clientes, independientemente de su probabilidad de abandono.
+Concentrar los descuentos exclusivamente en clientes con riesgo de abandono podría generar un trato desfavorable hacia quienes mantienen una relación estable con la empresa. Por ello, las campañas de retención deben complementarse con beneficios que reconozcan la antiguedad y fidelidad de los clientes, independientemente de su probabilidad de abandono.
 
 **Limitaciones de la evaluación ética:**
 Antes de utilizar el modelo en una campaña real, se recomienda comparar su desempeño entre distintos grupos demográficos, revisar las diferencias en las tasas de error y establecer controles de acceso a los datos de los clientes.
 
 # **10. Conclusiones**
 
-La aplicación de modelos supervisados y no supervisados permitió identificar patrones asociados al abandono, estimar la antigüedad de los clientes y definir perfiles comerciales. Estos resultados proporcionan evidencia para orientar las estrategias de retención y estimar su posible impacto económico.
+La aplicación de modelos supervisados y no supervisados permitió identificar patrones asociados al abandono, estimar la antiguedad de los clientes y definir perfiles comerciales. Estos resultados proporcionan evidencia para orientar las estrategias de retención y estimar su posible impacto económico.
 
 - **Clasificación y Rentabilidad**: El modelo XGBoost optimizado (GridSearchCV) fue la mejor opción para el negocio. Detectó al 80,75 % de los clientes en riesgo (302 de 374 abandonos) y mantuvo controladas las falsas alarmas (297 casos). Esto permite ejecutar campañas de retención con un ROI estimado del 51,25 %, superando al Árbol de Decisión base (42,81 %) al evitar gastos innecesarios en contactos equivocados.
 
-- **Regresión y Permanencia**: La Regresión Lineal superó al Árbol de Decisión al estimar la antigüedad de los clientes (tenure), logrando un margen de error promedio (MAE) de 11,93 meses y explicando el 64,54 % de la variación de los datos ($R^2$). Esto entrega una base clara para calcular la permanencia histórica según los servicios contratados.
+- **Regresión y Permanencia**: La Regresión Lineal superó al Árbol de Decisión al estimar la antiguedad de los clientes (tenure), logrando un margen de error promedio (MAE) de 11,93 meses y explicando el 64,54 % de la variación de los datos ($R^2$). Esto entrega una base clara para calcular la permanencia histórica según los servicios contratados.
 
-- **Segmentación de Clientes**: El modelo K-Means ($K=3$) dividió la cartera en tres perfiles claros sin mirar previamente quién abandonó. El Clúster 1 (clientes con fibra óptica, contrato mensual, pago con cheque electrónico y sin servicios de soporte ni seguridad) concentró una tasa de abandono del 47,1 %, muy por encima del 11,4 % y 7,4 % de los otros dos grupos.
+- **Segmentación de Clientes**: El modelo K-Means ($K=3$) dividió la cartera en tres perfiles claros sin mirar previamente quién abandonó. El Clúster 1 (clientes con fibra óptica, contrato mensual, pago con cheque electrónico y sin servicios de soporte ni seguridad) presentó una tasa de abandono del 47,1 %, muy por encima del 11,4 % y 7,4 % de los otros dos grupos.
 
 # **11. Recomendaciones para el negocio**
 
