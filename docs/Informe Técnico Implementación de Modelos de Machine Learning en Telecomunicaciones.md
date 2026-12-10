@@ -57,7 +57,25 @@ Para estructurar y ejecutar este proyecto se adoptó la metodología CRISP-DM, a
     - Regresión: Algoritmos supervisados para estimar la antigüedad registrada de los clientes, expresada en meses, utilizando sus características, servicios contratados e información de facturación.
     - Segmentación (Clustering): Algoritmos no supervisados para agrupar clientes con comportamientos similares y detectar anomalías.
 5. Evaluación: El desempeño de los modelos se evaluó primero mediante métricas matemáticas (como Exactitud, Precisión y Recall). Luego, esos resultados se conectaron con los KPIs de negocio para medir su utilidad real para la empresa. 
-6. Despliegue: El proyecto se estructuró de forma reproducible, separando los directorios para datos, notebooks de experimentación y código fuente. El entregable final se compone de los notebooks de Jupyter documentados y este informe técnico.
+6. Despliegue: La solución se entrega mediante un repositorio que reúne el código fuente, los datos, el notebook, las dependencias, los resultados y la documentación técnica.
+
+    Para su aplicación en la empresa, se propone utilizar el modelo de clasificación para identificar clientes en riesgo de abandono y complementar sus predicciones con los perfiles obtenidos mediante la segmentación.
+
+    Los resultados permitirían orientar las campañas de retención y evaluar su efectividad mediante los KPIs definidos. La implementación en producción, la automatización de las predicciones y el seguimiento del desempeño quedan fuera del alcance actual del proyecto.
+
+## **Herramientas de desarrollo y trabajo colaborativo**
+
+Para coordinar el trabajo del equipo, controlar las modificaciones y asegurar la reproducibilidad del proyecto, se utilizaron las siguientes herramientas:
+
+- **Git — Control de versiones:** permitió registrar el historial de cambios, mantener la trazabilidad de las modificaciones e integrar las contribuciones de los integrantes durante las distintas etapas del desarrollo.
+
+- **GitHub — Repositorio colaborativo:** centralizó el código fuente, el conjunto de datos, la documentación técnica y los resultados del modelado. Su historial de commits permite identificar las contribuciones individuales y consultar la evolución del proyecto.
+
+- **Jupyter Notebook — Entorno de desarrollo:** integró el código Python, el análisis exploratorio, las visualizaciones y los resultados de los modelos en un documento ejecutable, facilitando la revisión técnica y la reproducción de los experimentos.
+
+- **Matriz RACI — Distribución de responsabilidades:** estableció las funciones de cada integrante en las etapas de CRISP-DM, definiendo quién ejecuta, aprueba, asesora y recibe información sobre las actividades del proyecto.
+
+**Repositorio del proyecto:** [Telco Customer Churn – Machine Learning](https://github.com/david-ramirezl/telco_customer-Modelos-de-Machine-Learning).
 
 # **5. Descripción General y Calidad del Conjunto de Datos**
 ## **Fuente de datos y estructura** 
@@ -921,20 +939,22 @@ Antes de utilizar el modelo en una campaña real, se recomienda comparar su dese
 
 # **10. Conclusiones**
 
-El uso combinado de modelos predictivos y de agrupación permitió entender por qué se van los clientes y traducir los resultados técnicos en decisiones financieras concretas:
+La aplicación de modelos supervisados y no supervisados permitió identificar patrones asociados al abandono, estimar la antigüedad de los clientes y definir perfiles comerciales. Estos resultados proporcionan evidencia para orientar las estrategias de retención y estimar su posible impacto económico.
 
--**Clasificación y Rentabilidad**: El modelo XGBoost optimizado (GridSearchCV) fue la mejor opción para el negocio. Detectó al 80,75 % de los clientes en riesgo (302 de 374 abandonos) y mantuvo controladas las falsas alarmas (297 casos). Esto permite ejecutar campañas de retención con un ROI estimado del 51,25 %, superando al Árbol de Decisión base (42,81 %) al evitar gastos innecesarios en contactos equivocados.
+- **Clasificación y Rentabilidad**: El modelo XGBoost optimizado (GridSearchCV) fue la mejor opción para el negocio. Detectó al 80,75 % de los clientes en riesgo (302 de 374 abandonos) y mantuvo controladas las falsas alarmas (297 casos). Esto permite ejecutar campañas de retención con un ROI estimado del 51,25 %, superando al Árbol de Decisión base (42,81 %) al evitar gastos innecesarios en contactos equivocados.
 
--**Regresión y Permanencia**: La Regresión Lineal superó al Árbol de Decisión al estimar la antigüedad de los clientes (tenure), logrando un margen de error promedio (MAE) de 11,93 meses y explicando el 64,54 % de la variación de los datos ($R^2$). Esto entrega una base clara para calcular la permanencia histórica según los servicios contratados.
+- **Regresión y Permanencia**: La Regresión Lineal superó al Árbol de Decisión al estimar la antigüedad de los clientes (tenure), logrando un margen de error promedio (MAE) de 11,93 meses y explicando el 64,54 % de la variación de los datos ($R^2$). Esto entrega una base clara para calcular la permanencia histórica según los servicios contratados.
 
--**Segmentación de Clientes**: El modelo K-Means ($K=3$) dividió la cartera en tres perfiles claros sin mirar previamente quién abandonó. El Clúster 1 (clientes con fibra óptica, contrato mensual, pago con cheque electrónico y sin servicios de soporte ni seguridad) concentró una tasa de abandono del 47,1 %, muy por encima del 11,4 % y 7,4 % de los otros dos grupos.
+- **Segmentación de Clientes**: El modelo K-Means ($K=3$) dividió la cartera en tres perfiles claros sin mirar previamente quién abandonó. El Clúster 1 (clientes con fibra óptica, contrato mensual, pago con cheque electrónico y sin servicios de soporte ni seguridad) concentró una tasa de abandono del 47,1 %, muy por encima del 11,4 % y 7,4 % de los otros dos grupos.
 
 # **11. Recomendaciones para el negocio**
 
--**Priorizar al Clúster 1**: Enfocar el presupuesto de retención en los clientes que XGBoost marque en riesgo y que pertenezcan al Clúster 1, ya que tienen la mayor probabilidad de fuga y pagan cargos mensuales altos ($73,90 en promedio).
+- **Priorizar al Clúster 1**: Enfocar el presupuesto de retención en los clientes que XGBoost marque en riesgo y que pertenezcan al Clúster 1, ya que tienen la mayor probabilidad de fuga y pagan cargos mensuales altos ($73,90 en promedio).
 
--**Fidelizar con servicios adicionales (Cross-Selling)**: En lugar de dar solo descuentos en la tarifa, incentivar el paso de contratos mensuales a anuales regalando meses de Soporte Técnico o Seguridad en Línea (servicios que caracterizan al Clúster 0 de baja fuga) y premiar la inscripción al pago automático.
+- **Fidelización mediante servicios adicionales:** Evaluar campañas que incentiven la contratación de planes anuales, servicios de soporte técnico, seguridad en línea y métodos de pago automático. Estas características presentan menores tasas de abandono en el análisis exploratorio, aunque su efecto sobre la retención deberá comprobarse mediante pruebas A/B.
 
--**Ahorrar presupuesto en clientes estables**: No enviar ofertas costosas de retención al Clúster 2 (telefonía básica, gasto bajo de $21,08 y solo 7,4 % de abandono), limitándose a mantener la calidad del servicio actual.
+- **Ahorrar presupuesto en clientes estables**: No enviar ofertas costosas de retención al Clúster 2 (telefonía básica, gasto bajo de $21,08 y solo 7,4 % de abandono), limitándose a mantener la calidad del servicio actual.
 
--**Validar con pruebas A/B**: Aplicar el experimento propuesto en los KPIs (comparar un grupo que recibe la oferta frente a otro que no la recibe) durante tres meses para medir la Tasa de Retención Predictiva real y ajustar los cálculos financieros.
+- **Validar con pruebas A/B**: Aplicar el experimento propuesto en los KPIs (comparar un grupo que recibe la oferta frente a otro que no la recibe) durante tres meses para medir la Tasa de Retención Predictiva real y ajustar los cálculos financieros.
+
+- **Seguimiento del modelo:** Evaluar periódicamente el desempeño del clasificador con nuevos datos, revisar los cambios en el comportamiento de los clientes y determinar cuándo es necesario volver a entrenar el modelo.
