@@ -8,19 +8,19 @@
 # **1. Problema de negocio**
 Para las empresas de telecomunicaciones, retener clientes es un desafío enorme. En un mercado donde los usuarios necesitan conectividad a diario, es muy fácil que se vayan a la competencia por un corte, una mala experiencia o una mejor oferta. Por esto, la tasa de abandono (churn) es uno de los mayores riesgos económicos del sector. Si consideramos que conseguir un cliente nuevo cuesta hasta cinco veces más que mantener a uno actual, no controlar la fuga se convierte en una pérdida directa de ingresos que golpea las ganancias de la empresa.
 
-Para reducir este problema, es necesario actuar antes de que el usuario decida irse. Desde el análisis de datos, el desafío consiste en responder a tres preguntas clave: ¿Cómo se agrupan nuestros clientes según sus hábitos de consumo y facturación?, ¿Cuáles de ellos están a punto de cancelar su servicio?, y ¿Cuánto tiempo extra estimamos que cada usuario se quedará con nosotros?
+Para reducir este problema, es necesario identificar a los clientes en riesgo de abandono y comprender sus características. Desde el análisis de datos, el proyecto busca responder tres preguntas: ¿Cómo se agrupan los clientes según sus hábitos de consumo y facturación?, ¿Qué clientes presentan características asociadas al abandono? y ¿Qué tan bien se puede estimar su antigüedad a partir de los servicios contratados y las características de su cuenta?
 
 Al entender los distintos perfiles mediante la segmentación, predecir con precisión quiénes se van a ir y estimar los ingresos que podría recuperar al retenerlos, la empresa puede gastar mejor su presupuesto. Esto le permite al equipo comercial enfocarse en los usuarios que generan más valor, armar campañas a la medida de cada grupo y mejorar el servicio antes de que aparezcan reclamos, haciendo que retener clientes sea la base para que la empresa siga creciendo.
 
 # **2. Objetivos del proyecto**
 ## **Objetivo general del proyecto:**
-Crear una estrategia basada en datos para reducir la pérdida de dinero por el abandono de clientes en la empresa de telecomunicaciones. Esto se apoya en agrupar a los usuarios según cómo se comportan y consumen, detectar a tiempo quiénes van a cancelar, y calcular cuánto tiempo se espera que se quede cada cliente. El fin de esto es armar campañas de fidelización a la medida y gastar mejor el presupuesto del equipo de retención.
+Crear una estrategia basada en datos para reducir la pérdida de dinero por el abandono de clientes en la empresa de telecomunicaciones. Esto se apoya en agrupar a los usuarios según cómo se comportan y consumen, detectar a tiempo quiénes van a cancelar, y estimar su antiguedad en la compañía. El fin de esto es armar campañas de fidelización a la medida y gastar mejor el presupuesto del equipo de retención.
 
 ## **Objetivos específicos de etapa de Implementación de Modelos de Machine Learning:**
 1. Comprensión de la base de clientes: Analizar el historial y las características de los usuarios para encontrar los factores y motivos reales que provocan la cancelación del servicio, entregando datos confiables para tomar decisiones.
 2. Segmentación del mercado: Identificar y definir perfiles de clientes que consumen y pagan de forma similar, para que el equipo de marketing pueda armar campañas de fidelización pensadas y adaptadas para cada grupo.
 3. Detección de fugas: Identificar con anticipación a los clientes que tienen una alta probabilidad de abandonar la compañía, entregando alertas tempranas para poder actuar antes de que el usuario cierre su cuenta.
-4. Proyección de ingresos recuperados. Estimar los ingresos que podría conservar la empresa al evitar abandonos. Para ello se usa la cuota mensual y un período definido de facturación. La regresión estima por separado la antigüedad de los clientes.
+4. Estimación de la antigüedad y proyección de ingresos: Estimar la antigüedad de los clientes y calcular, por separado, los ingresos que podría conservar la empresa al evitar abandonos, considerando los resultados de clasificación y los supuestos financieros definidos.
 5. Validación de la solución: Asegurar que los modelos predictivos sean precisos y confiables, garantizando que las estrategias comerciales y la inversión en retención se basen en cálculos reales que reduzcan los gastos por falsas alarmas o fugas que no vimos venir.
 6. Responsabilidad ética: Revisar el impacto comercial y social del proyecto, asegurando que se respete la privacidad de los clientes, que sus datos se usen de forma transparente y que no haya sesgos ni discriminación al armar las campañas de fidelización.
 
@@ -54,7 +54,7 @@ Para estructurar y ejecutar este proyecto se adoptó la metodología CRISP-DM, a
     - Revisión de Calidad: Se verificó que no existían registros duplicados ni valores atípicos extremos en las variables numéricas utilizando el método del Rango Intercuartil (IQR). 
 4. Modelado: Con los datos procesados mediante pipelines de Scikit-Learn, el desarrollo se dividió en tres enfoques:
     - Clasificación: Modelos supervisados para predecir la probabilidad de que un cliente abandone el servicio.
-    - Regresión: Algoritmos supervisados para estimar la cantidad de meses que el usuario permanecerá activo en la empresa.
+    - Regresión: Algoritmos supervisados para estimar la antigüedad registrada de los clientes, expresada en meses, utilizando sus características, servicios contratados e información de facturación.
     - Segmentación (Clustering): Algoritmos no supervisados para agrupar clientes con comportamientos similares y detectar anomalías.
 5. Evaluación: El desempeño de los modelos se evaluó primero mediante métricas matemáticas (como Exactitud, Precisión y Recall). Luego, esos resultados se conectaron con los KPIs de negocio para medir su utilidad real para la empresa. 
 6. Despliegue: El proyecto se estructuró de forma reproducible, separando los directorios para datos, notebooks de experimentación y código fuente. El entregable final se compone de los notebooks de Jupyter documentados y este informe técnico.
